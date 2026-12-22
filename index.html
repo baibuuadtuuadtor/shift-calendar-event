@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shift Calendar</title>
+<meta name="claude:search" content="An installable shift-work app for a four-group rotating roster. It shows every group's shift each day with public holidays, shows shift handover (which group hands over to me and which group takes over from me), overtime, training, leave, notes and reminders, and works out monthly pay from salary, shift premiums and overtime. Graphite dark and light look with amber, orange and indigo shift colours, like a roster planner.">
+<meta name="theme-color" content="#B3100F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shift Calendar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF3E4,#1A0606);--bg2:light-dark(#F2E2C4,#2C0B0B);--card:light-dark(#FFFBF3,#240909);--line:light-dark(#E8CFA4,#4A1B15);--ink:light-dark(#3B0A0A,#FBEBD0);--dim:light-dark(#8A5A44,#C79A78);
+--M:light-dark(#D49A12,#F2C14E);--A:light-dark(#E0561F,#FF7A45);--N:light-dark(#7A1424,#D2557A);--Of:light-dark(#b39a86,#7d5e52);--hol:light-dark(#C8102E,#FF4D4D);--onM:#2a1800;--onA:light-dark(#fff,#2a0a00);--onN:light-dark(#FFE2A0,#2a0510);--ok:light-dark(#1f8a4c,#4ccf86);--in:light-dark(#9A6A00,#A8780A);--out:light-dark(#A3121C,#B3202A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,.k{font-family:Kanit,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--M);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#C8141C,#8E0A0E);color:#FFF4DC;border-bottom:2px solid #E8B64C;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:21px;white-space:nowrap}@media (max-width:430px){header>.dim{display:none}#who button{min-width:38px}}
+header h1 b{color:#FFD54A}header .dim{color:#FFE7B8!important}header .mk{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px #FFD54A;flex:none}
+#who{display:flex;gap:5px;margin-left:auto}
+#who button{border:1px solid rgb(255 220 150/.45);background:rgb(255 255 255/.12);color:#FFF4DC;border-radius:10px;min-width:42px;height:40px;font-family:Kanit;font-weight:600}
+#who button[aria-pressed=true]{background:#FFD54A;color:#5a0000;border-color:#FFD54A}
+main{max-width:1100px;margin:0 auto;padding:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;padding:9px 2px 11px;font-size:12.5px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--ink)}
+nav button[aria-current=page] svg{color:var(--M)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.dim{color:var(--dim)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 16px}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;border-radius:8px;padding:1px 8px;font-weight:600;font-size:14px}
+.M{background:var(--M);color:var(--onM)}.A{background:var(--A);color:var(--onA)}.N{background:var(--N);color:var(--onN)}.O{background:transparent;color:var(--Of);box-shadow:inset 0 0 0 1px var(--line)}
+.sec{display:none}.sec.on{display:block}
+.inp{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);width:100%}
+</style>
+<header><img class="mk" src="goat-mark.png" alt=""><h1>Shift <b>Calendar</b></h1><span class="dim" style="margin-left:auto;font-size:14px">กะ</span><div id="who" style="margin-left:0" aria-label="กะของฉัน"></div></header>
+
+<main>
+<!-- HOME -->
+<style>
+#swapbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:14px}
+.sw{border-radius:20px;padding:16px 18px;color:#fff}
+.sw.in{background:linear-gradient(135deg,#C99A1E,#7A4E00)}.sw.out{background:linear-gradient(135deg,#D3202E,#6E0A12)}
+.sw h2{font-size:26px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sw h2 small{font-family:"IBM Plex Sans Thai";font-size:14px;font-weight:500;opacity:.9}
+.sw ul{list-style:none;margin:10px 0 0;padding:0}
+.sw li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgb(255 255 255/.28);font-size:17px}
+.sw li b{font-family:Kanit;font-size:20px;font-weight:600}
+.sw p{margin:8px 0 0;opacity:.92}
+.sw .hb{font-family:Kanit;font-weight:700;font-size:64px;line-height:1;margin:10px 0 0;opacity:1}
+.sw button{margin-top:10px;background:rgb(255 255 255/.18);color:#fff;border:0;border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}
+#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.w h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
+.w h3 small{font-family:"IBM Plex Sans Thai";font-weight:400;color:var(--dim);font-size:13px}
+.today{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.today div{border-radius:12px;padding:10px 4px;text-align:center}
+.today b{display:block;font-family:Kanit;font-size:13px;opacity:.8}
+.today span{font-family:Kanit;font-size:22px;font-weight:600}
+.today .me{outline:3px solid var(--ink);outline-offset:2px}
+.big{font-family:Kanit;font-size:42px;font-weight:600;line-height:1}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.lst li:last-child{border:0}
+#wedit{display:none;margin-top:14px}#wedit.on{display:block}
+#wlist li{align-items:center}
+#wlist label{flex:1;display:flex;gap:10px;align-items:center;min-height:44px}
+#wlist input{width:22px;height:22px}
+#wlist button{width:44px;height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px}
+</style>
+<section class="sec on" id="home">
+ <div id="swapbox"></div>
+ <div id="board"></div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="editbtn">จัดวาง widgets</button></div>
+ <div class="card" id="wedit"><h3 style="font-size:18px;margin-bottom:6px">เลือกและเรียง widgets</h3><ul class="lst" id="wlist"></ul></div>
+</section>
+
+
+<!-- CALENDAR -->
+<style>
+.mhd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mhd h2{font-size:26px;flex:1}
+.mhd>button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:13px;color:var(--dim)}
+.wd:first-child,.wd:last-child{color:var(--hol)}
+.d{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;min-height:96px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.d.e{background:none;border:0}
+.d.t{box-shadow:0 0 0 2px var(--ink)}
+.d.h{box-shadow:inset 0 0 0 2px var(--hol)}
+.d .n{font-family:Kanit;font-weight:600;font-size:15px;padding-left:2px}
+.d.we .n,.d.h .n{color:var(--hol)}
+.d .r{display:flex;justify-content:space-between;border-radius:4px;padding:0 4px;font-size:11px;line-height:15px;font-weight:600}
+.d .r i{font-style:normal;opacity:.7;font-weight:500}
+.d .r.me{outline:2px solid var(--ink);outline-offset:-1px}
+.d .tg{display:flex;gap:2px;flex-wrap:wrap}
+.d .tg span{font-size:10px;line-height:14px;padding:0 4px;border-radius:4px;background:var(--bg2);font-weight:600}
+.d .tg .ot{background:var(--ok);color:#fff}.d .tg .lv{background:var(--hol);color:#fff}.d .tg .si{background:var(--in);color:#fff}.d .tg .so{background:var(--out);color:#fff}
+.hl{color:var(--hol);font-size:14px;margin-top:8px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.sum div.me{border-color:var(--ink)}
+.sum b{font-family:Kanit}
+@media(max-width:600px){.d{min-height:80px}.d .r{font-size:9.5px;line-height:13px;padding:0 2px}.d .r i{display:none}.sum{grid-template-columns:repeat(2,1fr)}}
+</style>
+<section class="sec" id="cal">
+ <div class="mhd"><button id="pm" aria-label="เดือนก่อน">‹</button><h2 id="mt"></h2><button id="tm" class="btn" style="width:auto">วันนี้</button><button id="nm" aria-label="เดือนถัดไป">›</button></div>
+ <div class="cal" id="grid"></div>
+ <div class="hl" id="hols"></div>
+ <div class="sum" id="msum"></div>
+ <p class="dim" style="font-size:14px">แตะวันที่เพื่อบันทึก แลกกะ · OT · อบรม · ลา · โน้ต — กรอบดำ = กะของฉัน · ช เช้า · บ บ่าย · ด ดึก</p>
+</section>
+
+<!-- INCOME -->
+<style>
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ln span:last-child{font-family:Kanit;font-weight:600;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px}
+.tot .big{color:var(--M);font-size:36px}
+.bars div{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bars i{height:14px;border-radius:4px;display:block}
+.bars em{font-style:normal;margin-left:auto;font-family:Kanit;white-space:nowrap}
+</style>
+<section class="sec" id="inc">
+ <div class="mhd"><button id="ipm" aria-label="เดือนก่อน">‹</button><h2 id="it"></h2><button id="inm" aria-label="เดือนถัดไป">›</button></div>
+ <div class="row" style="margin-bottom:12px"><label class="dim" for="ir1">ตั้งแต่วันที่</label><select class="inp" id="ir1" style="width:84px"></select><label class="dim" for="ir2">ถึง</label><select class="inp" id="ir2" style="width:84px"></select></div>
+ <div class="g2">
+  <div class="card"><h3 style="font-size:20px;margin-bottom:6px">รายได้เดือนนี้</h3><div id="ilines"></div><div class="tot"><span>รวมรับ (ก่อนหักภาษี)</span><span class="big" id="itot"></span></div></div>
+  <div class="card"><h3 style="font-size:20px;margin-bottom:6px">วันทำงานเดือนนี้</h3><div class="bars" id="ibars"></div><p class="dim" style="font-size:14px;margin:10px 0 0" id="iform"></p></div>
+ </div>
+</section>
+
+<!-- NOTES & SWAPS -->
+<style>
+.nf{display:grid;grid-template-columns:1fr 150px 110px auto;gap:8px;margin-bottom:14px}
+@media(max-width:600px){.nf{grid-template-columns:1fr 1fr}.nf .wide{grid-column:1/-1}}
+.note{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.note input[type=checkbox]{width:24px;height:24px;flex:none}
+.note>div{flex:1}
+.note.done>div{opacity:.5;text-decoration:line-through}
+.note button{min-width:44px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.due{color:var(--hol);font-weight:600}
+</style>
+<section class="sec" id="notes">
+ <div class="card">
+  <h3 style="font-size:20px;margin-bottom:10px">โน้ต & ช่วยจำ</h3>
+  <form class="nf" id="nform"><input class="inp wide" id="nt" placeholder="เช่น ส่งใบ OT, นัดหมอ" aria-label="ข้อความ"><input class="inp" id="nd" type="date" aria-label="วันที่"><input class="inp" id="nh" type="time" aria-label="เวลา"><button class="btn pri">เพิ่ม</button></form>
+  <div id="nlist"></div>
+  <p class="dim" style="font-size:14px">ปุ่ม 📅 สร้างไฟล์ปฏิทิน เปิดแล้วกดเพิ่มลงปฏิทินของเครื่อง จะเตือนก่อน 15 นาทีแม้ไม่ได้เปิดแอป</p>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<style>
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.fs label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--dim)}
+.fs .ck{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:16px}
+.fs .ck input{width:24px;height:24px}
+.fs .wf{grid-column:1/-1}
+</style>
+<section class="sec" id="set">
+ <div class="card" style="margin-bottom:14px">
+  <h3 style="font-size:20px;margin-bottom:12px">ข้อมูลของฉัน</h3>
+  <div class="fs">
+   <label>ชื่อเล่น (แสดงหน้าโฮม)<input class="inp" id="sn" maxlength="30"></label>
+   <label>กะของฉัน<select class="inp" id="sg"><option value="1">กะ 1</option><option value="2">กะ 2</option><option value="3">กะ 3</option><option value="4">กะ 4</option></select></label>
+   <label>เงินเดือน (บาท)<input class="inp" id="ss" type="number" inputmode="decimal" min="0" step="10"></label>
+   <label>ระดับ<select class="inp" id="sgr"><option>GD.6</option><option>GD.7</option></select></label>
+  </div>
+ </div>
+ <div class="card" style="margin-bottom:14px">
+  <h3 style="font-size:20px;margin-bottom:6px">ค่ากะ & OT</h3>
+  <p class="dim" style="font-size:14px;margin:0 0 12px" id="fsrc"></p>
+  <div class="fs">
+   <label class="ck wf"><input id="sw" type="checkbox">ใช้สูตรจากไฟล์ตั้งค่าทีม</label>
+   <label>ค่ากะเช้า / วัน<input class="inp" id="rM" type="number" inputmode="decimal" step="0.01"></label>
+   <label>ค่ากะบ่าย / วัน<input class="inp" id="rA" type="number" inputmode="decimal" step="0.01"></label>
+   <label>ค่ากะดึก / วัน<input class="inp" id="rN" type="number" inputmode="decimal" step="0.01"></label>
+   <label>ค่าแรง OT ต่อชั่วโมง (×1)<input class="inp" id="so" type="number" inputmode="decimal" step="0.01"></label>
+   <label>OT 1 วัน = กี่ชั่วโมง<input class="inp" id="soh" type="number" inputmode="decimal" step="0.5"></label>
+  </div>
+ </div>
+ </div>
+ <div class="card" style="margin-bottom:14px">
+  <h3 style="font-size:20px;margin-bottom:6px">นาฬิกาปลุกสแกนเวลา</h3>
+  <p class="dim" style="font-size:14px;margin:0 0 10px">เตือน<b>ก่อนเข้า 15 นาที</b> และ<b>หลังออก 15 นาที</b> (ทั้งกะและ OT) · กะเช้า 08:00–16:00 · บ่าย 16:00–24:00 · ดึก 00:00–08:00 · ข้ามวันลา/อบรม</p>
+  <div class="fs">
+   <label class="ck"><input id="ain" type="checkbox">ก่อนเข้างาน 15 นาที (สแกนเข้า)</label>
+   <label class="ck"><input id="aout" type="checkbox">หลังออกงาน 15 นาที (สแกนออก)</label>
+   <label class="ck"><input id="aot" type="checkbox">OT ที่ลงไว้ (ก่อนเข้า / หลังออก 15 นาที)</label>
+   <label>ช่วงที่จะสร้าง<select class="inp" id="arng"><option value="31">31 วัน</option><option value="62">2 เดือน</option><option value="92">3 เดือน</option><option value="366">1 ปี</option></select></label>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="mkal">สร้างไฟล์นาฬิกาปลุก (.ics)</button></div>
+  <p class="dim" id="amsg" style="font-size:14px"></p>
+  <p class="dim" style="font-size:14px;margin-bottom:0"><b>iPhone:</b> เปิดไฟล์ → "เพิ่มทั้งหมด" ลงปฏิทิน · ตั้งค่า → การแจ้งเตือน → ปฏิทิน เปิดเสียง และ "แจ้งเตือนที่สำคัญ/Time Sensitive" · <b>Android:</b> เปิดไฟล์ด้วยแอปปฏิทินของเครื่อง (Samsung/Xiaomi) แล้วนำเข้า · ถ้าแก้ OT หรือเปลี่ยนกะ ให้ลบรายการ "Shift ⏰" เก่าในปฏิทินแล้วสร้างใหม่</p>
+ </div>
+ <div class="card" style="margin-bottom:14px">
+  <h3 style="font-size:20px;margin-bottom:6px">Widget หน้าจอโฮม iPhone (Scriptable)</h3>
+  <p class="dim" style="font-size:14px;margin:0 0 10px">สร้างโค้ดสำหรับแอปฟรี <b>Scriptable</b> ได้ widget 5 แบบ: นับถอยหลังสแกนเวลา · กะวันนี้ · รับ-ส่งกะ · 7 วัน · ทั้งเดือน ทำงานในเครื่อง ไม่ต่อเน็ต</p>
+  <div class="fs"><label class="ck wf"><input id="wmoney" type="checkbox">แสดงค่ากะเดือนนี้ใน widget ขนาดใหญ่ (คนอื่นที่เห็นหน้าจอจะเห็นด้วย)</label></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="wgen">สร้างโค้ด Widget</button><button class="btn" id="wcopy" disabled>คัดลอกโค้ด</button><button class="btn" id="wdl" disabled>ดาวน์โหลด .js</button></div>
+  <textarea id="wcode" readonly aria-label="โค้ด widget" style="width:100%;height:120px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2);color:var(--ink);font:12px/1.4 ui-monospace,monospace;display:none"></textarea>
+  <p class="dim" id="wmsg" style="font-size:14px"></p>
+  <p class="dim" style="font-size:14px;margin-bottom:0">วิธีใช้: คัดลอกโค้ด → เปิด Scriptable → + → วางโค้ด → ตั้งชื่อ "Shift Calendar" → ไปหน้าจอโฮม กดค้าง → + → Scriptable → เลือกขนาด → แตะ widget → Script: Shift Calendar · Parameter: next / today / relay / week / month · แก้ OT หรือเปลี่ยนกะในแอปแล้ว ให้สร้างโค้ดใหม่แล้ววางทับ</p>
+ </div>
+ <div class="card">
+  <h3 style="font-size:20px;margin-bottom:10px">สำรอง & ย้ายเครื่อง</h3>
+  <div class="row">
+   <button class="btn pri" id="bk">สำรองข้อมูล (ไฟล์)</button>
+   <label class="btn" style="display:inline-flex;align-items:center">นำเข้าไฟล์สำรอง<input type="file" id="rs" accept=".json,application/json" hidden></label>
+   <label class="btn" style="display:inline-flex;align-items:center">นำเข้าไฟล์ตั้งค่าทีม<input type="file" id="tf" accept=".json,application/json" hidden></label>
+   <button class="btn" id="mkteam">สร้างไฟล์ตั้งค่าทีม</button>
+  </div>
+  <p class="dim" id="bmsg" style="font-size:14px"></p>
+  <p class="dim" style="font-size:14px">ข้อมูลทั้งหมดเก็บในเครื่องนี้เท่านั้น ไม่ส่งออกไปที่ใด ถ้าลบแอปหรือล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย จึงควรกดสำรองไว้เป็นระยะ · ไฟล์ตั้งค่าทีมมีแค่อัตราค่ากะ ไม่มีชื่อ เงินเดือน หรือโน้ต</p>
+  <div class="row"><button class="btn" id="wipe">ลบข้อมูลทั้งหมดในเครื่องนี้</button><button class="btn" id="readc">อ่านข้อตกลงอีกครั้ง</button></div>
+ </div>
+</section>
+</main>
+
+<!-- DAY SHEET -->
+<style>
+.ov{position:fixed;inset:0;z-index:10;display:none;background:rgb(0 0 0/.5);align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.ov .card{width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.ov h3{font-size:22px;margin-bottom:8px}
+.lbl{color:var(--dim);font-size:14px;margin-top:12px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opts button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ov textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+</style>
+<div class="ov" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="card">
+ <h3 id="sht"></h3><div id="shs" class="row"></div>
+ <div class="lbl" id="sho"></div>
+ <div class="lbl">OT</div>
+ <div class="opts" id="oto"></div>
+ <div class="row"><label class="dim" for="oth" style="font-size:14px">ชั่วโมง OT</label><input class="inp" id="oth" type="number" inputmode="decimal" min="0" max="24" step="0.5" style="width:100px"><label class="dim" for="ots" style="font-size:14px">เริ่ม</label><input class="inp" id="ots" type="time" style="width:120px"></div>
+ <div class="lbl">สถานะวันนั้น</div>
+ <div class="opts" id="sto"></div>
+ <textarea id="shn" placeholder="โน้ตของวันนี้ เช่น แลกกะกับใคร ส่งเวรให้ใคร"></textarea>
+ <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" id="shc">ยกเลิก</button><button class="btn pri" id="shok">บันทึก</button></div>
+</div></div>
+
+<!-- CONSENT -->
+<style>
+#consent .card{border-radius:22px;margin:auto 0;max-width:520px}
+#consent{align-items:center;padding:16px}
+#consent ul{padding-left:20px;margin:8px 0}
+#consent li{margin:6px 0}
+</style>
+<div class="ov" id="consent" role="dialog" aria-modal="true" aria-labelledby="cht"><div class="card">
+ <h3 id="cht">ก่อนเริ่มใช้งาน</h3>
+ <p style="margin:0">Shift Calendar เป็นแอปส่วนตัวสำหรับดูตารางกะและคำนวณรายได้ของตัวเอง</p>
+ <ul>
+  <li><b>ข้อมูลเก็บในเครื่องนี้เท่านั้น</b> ทั้งเงินเดือน OT และโน้ต ไม่มีการส่งไปเซิร์ฟเวอร์ใด</li>
+  <li>ตัวเลขเงินเป็น<b>การประมาณ</b>จากอัตราที่คุณใส่เอง อาจไม่ตรงกับสลิปจริง และยังไม่หักภาษีหรือรายการหักต่างๆ</li>
+  <li>ตารางกะและวันหยุดใช้เพื่ออ้างอิง ให้ยึดประกาศของหน่วยงานเป็นหลัก</li>
+  <li>ไฟล์สำรองและไฟล์ตั้งค่าทีม ให้ส่งต่อเฉพาะในทีม</li>
+  <li>ถ้าลบแอปหรือล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย ควรสำรองไว้เป็นระยะ</li>
+ </ul>
+ <label class="row" style="margin:10px 0;min-height:44px"><input type="checkbox" id="cok" style="width:24px;height:24px">ฉันอ่านและยอมรับแล้ว</label>
+ <button class="btn pri" id="cgo" disabled style="width:100%">เริ่มใช้งาน</button>
+</div></div>
+
+<script type="text/plain" id="wtpl">// Shift Calendar · Scriptable widget (iPhone / iPad)
+// สร้างจากแอป Shift Calendar · ข้อมูลทั้งหมดอยู่ในสคริปต์นี้ ไม่ต่อเน็ต ไม่ส่งข้อมูลออก
+// Widget Parameter (กดค้างที่ widget → แก้ไข widget → Parameter):
+//   ว่าง   = เลือกแบบอัตโนมัติตามขนาด (เล็ก: next · กลาง: relay · ใหญ่: month)
+//   next   = นับถอยหลังสแกนเวลาครั้งถัดไป (เล็ก)
+//   today  = กะวันนี้ตัวใหญ่ (เล็ก)
+//   relay  = รับกะจาก → เรา → ส่งกะให้ (กลาง)
+//   week   = 7 วันข้างหน้า (กลาง)
+//   month  = ปฏิทินทั้งเดือน + สรุป (ใหญ่)
+// ข้อมูล OT/ลา/อบรม เป็นภาพ ณ ตอนสร้างโค้ด ถ้าแก้ในแอป ให้สร้างโค้ดใหม่แล้ววางทับ
+
+const CFG = /*CFG*/{"g":3,"name":"","made":"2026-12-22","url":"","days":{},"hol":{},"al":{"in":true,"out":true,"ot":true},"money":null}/*END*/;
+
+// ---------- roster ----------
+const CYC = ['A','A','A','O','N','N','N','M','M','M','O','O'];
+const ANC = {1: Date.UTC(2027,0,2), 2: Date.UTC(2027,0,5), 3: Date.UTC(2027,0,8), 4: Date.UTC(2027,0,11)};
+const SHT = {M: [8,16], A: [16,24], N: [0,8]};
+const NM = {M: 'เช้า', A: 'บ่าย', N: 'ดึก', O: 'หยุด'};
+const SH = {M: 'ช', A: 'บ', N: 'ด', O: '–'};
+const TH_D = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_MS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const shiftOf = (g, dt) => CYC[((((Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) - ANC[g]) / 864e5) % 12) + 12) % 12];
+const keyOf = dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+const addD = (dt, n) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + n);
+const pad = n => String(n).padStart(2, '0');
+const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const grpOn = (s, dt) => [1,2,3,4].find(g => shiftOf(g, dt) === s);
+function handover(dt) {
+  const s = shiftOf(CFG.g, dt);
+  if (s === 'O') return null;
+  if (s === 'M') return {s, from: grpOn('N', dt), fs: 'N', to: grpOn('A', dt), ts: 'A'};
+  if (s === 'A') return {s, from: grpOn('M', dt), fs: 'M', to: grpOn('N', addD(dt, 1)), ts: 'N'};
+  return {s, from: grpOn('A', addD(dt, -1)), fs: 'A', to: grpOn('M', dt), ts: 'M'};
+}
+function otStart(dt, e) {
+  if (e.os) { const [h, m] = e.os.split(':').map(Number); return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), h, m); }
+  const s = shiftOf(CFG.g, dt);
+  return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), s === 'O' ? 8 : SHT[s][1]);
+}
+// next scan events (same rules as the app: −15 min before in, +15 min after out)
+function scans(from, days) {
+  const out = [], al = CFG.al || {};
+  for (let i = -1; i < days; i++) {
+    const dt = addD(from, i), k = keyOf(dt), e = CFG.days[k] || {}, s = shiftOf(CFG.g, dt);
+    const work = s !== 'O' && !e.st, hasOT = al.ot && e.ox && e.oh;
+    let ss, se, os, oe;
+    if (work) { ss = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), SHT[s][0]); se = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), SHT[s][1]); }
+    if (hasOT) { os = otStart(dt, e); oe = new Date(+os + e.oh * 36e5); }
+    const after = work && hasOT && +os === +se, before = work && hasOT && +oe === +ss;
+    if (work && al.in && !before) out.push({at: ss, dir: -1, t: 'สแกนเข้า กะ' + NM[s]});
+    if (work && al.out && !after) out.push({at: se, dir: 1, t: 'สแกนออก กะ' + NM[s]});
+    if (hasOT && !after) out.push({at: os, dir: -1, t: 'เข้า OT ×' + e.ox});
+    if (hasOT && !before) out.push({at: oe, dir: 1, t: 'ออก OT'});
+  }
+  const now = new Date();
+  out.forEach(x => x.ring = new Date(+x.at + x.dir * 15 * 6e4));
+  return out.filter(x => x.ring > now).sort((a, b) => a.ring - b.ring);
+}
+
+// ---------- look ----------
+const DARK = Device.isUsingDarkAppearance();
+const C = DARK
+  ? {bg: '#1A0606', card: '#2C0B0B', line: '#4A1B15', ink: '#FBEBD0', dim: '#C79A78', M: '#F2C14E', A: '#FF7A45', N: '#D2557A', O: '#4A1B15', hol: '#FF4D4D', onM: '#2a1800', onA: '#2a0a00', onN: '#2a0510', ok: '#4ccf86'}
+  : {bg: '#FBF3E4', card: '#FFFBF3', line: '#E8CFA4', ink: '#3B0A0A', dim: '#8A5A44', M: '#D49A12', A: '#E0561F', N: '#7A1424', O: '#EAD8B8', hol: '#C8102E', onM: '#2a1800', onA: '#ffffff', onN: '#FFE2A0', ok: '#1f8a4c'};
+const col = (h, a) => new Color(h, a === undefined ? 1 : a);
+const onOf = s => s === 'O' ? C.dim : C['on' + s];
+
+function canvas(w, h) {
+  const d = new DrawContext();
+  d.size = new Size(w, h); d.opaque = false; d.respectScreenScale = true;
+  return d;
+}
+function rr(d, x, y, w, h, r, fill) { const p = new Path(); p.addRoundedRect(new Rect(x, y, w, h), r, r); d.addPath(p); d.setFillColor(col(fill)); d.fillPath(); }
+function txt(d, s, x, y, w, h, size, color, weight, align) {
+  d.setFont(weight === 'heavy' ? Font.heavySystemFont(size) : weight === 'bold' ? Font.boldSystemFont(size) : weight === 'semi' ? Font.semiboldSystemFont(size) : Font.systemFont(size));
+  d.setTextColor(col(color));
+  if (align === 'c') d.setTextAlignedCenter(); else if (align === 'r') d.setTextAlignedRight(); else d.setTextAlignedLeft();
+  d.drawTextInRect(String(s), new Rect(x, y, w, h));
+}
+function ring(d, cx, cy, r, w, frac, color, track) {
+  const seg = (a0, a1, c) => {
+    const p = new Path(), n = Math.max(2, Math.ceil((a1 - a0) * 60));
+    for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, pt = new Point(cx + r * Math.cos(a), cy + r * Math.sin(a)); i ? p.addLine(pt) : p.move(pt); }
+    d.addPath(p); d.setStrokeColor(col(c)); d.setLineWidth(w); d.strokePath();
+  };
+  seg(-Math.PI / 2, Math.PI * 1.5, track);
+  if (frac > 0) seg(-Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, frac), color);
+}
+
+// ---------- widget sizes (points) ----------
+const BIG = Device.screenSize().width >= 428;
+const FAM = config.widgetFamily || ({next: 'small', today: 'small', relay: 'medium', week: 'medium', month: 'large'}[(args.widgetParameter || '').trim()] || 'medium');
+const SZ = {small: BIG ? [170, 170] : [158, 158], medium: BIG ? [364, 170] : [338, 158], large: BIG ? [364, 382] : [338, 354], extraLarge: [715, 330]}[FAM] || [338, 158];
+const P = (args.widgetParameter || '').trim().toLowerCase() || {small: 'next', medium: 'relay', large: 'month', extraLarge: 'month'}[FAM] || 'relay';
+const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+// ---------- designs ----------
+function drawNext(W, H) {
+  const d = canvas(W, H), n = scans(today, 20)[0];
+  rr(d, 0, 0, W, H, 0, C.bg);
+  const cx = W / 2, cy = H / 2 - 6, r = W * 0.36;
+  if (!n) { txt(d, 'ยังไม่ได้เปิดแจ้งเตือน', 10, cy - 10, W - 20, 22, 13, C.dim, 'semi', 'c'); return d.getImage(); }
+  const left = (n.ring - now) / 36e5, frac = 1 - Math.min(left, 24) / 24;
+  const s = /OT/.test(n.t) ? 'ok' : (n.t.match(/กะ(เช้า|บ่าย|ดึก)/) || [])[1];
+  const c = s === 'ok' ? C.ok : s === 'เช้า' ? C.M : s === 'บ่าย' ? C.A : C.N;
+  ring(d, cx, cy, r, 11, frac, c, C.line);
+  txt(d, hm(n.ring), cx - r, cy - 22, r * 2, 34, 29, C.ink, 'heavy', 'c');
+  const hh = Math.floor(left), mm = Math.round((left - hh) * 60);
+  txt(d, 'อีก ' + (hh ? hh + ' ชม. ' : '') + mm + ' น.', cx - r, cy + 11, r * 2, 18, 12, C.dim, 'semi', 'c');
+  txt(d, (n.dir < 0 ? '⏰ ' : '✓ ') + n.t, 6, H - 24, W - 12, 18, 12.5, c, 'bold', 'c');
+  return d.getImage();
+}
+function drawToday(W, H) {
+  const d = canvas(W, H), e = CFG.days[keyOf(today)] || {}, s = shiftOf(CFG.g, today);
+  const fill = s === 'O' ? C.card : C[s];
+  rr(d, 0, 0, W, H, 0, fill);
+  const fg = onOf(s);
+  txt(d, 'กะ ' + CFG.g + ' · ' + today.getDate() + ' ' + TH_MS[today.getMonth()], 14, 12, W - 28, 18, 13, fg, 'semi');
+  txt(d, e.st === 'lv' ? 'ลา' : e.st === 'tr' ? 'อบรม' : NM[s], 12, 34, W - 24, 56, 46, fg, 'heavy');
+  txt(d, s === 'O' ? 'พักผ่อนให้เต็มที่' : pad(SHT[s][0]) + ':00–' + pad(SHT[s][1] % 24) + ':00', 14, 92, W - 28, 18, 13, fg, 'semi');
+  const ho = handover(today);
+  if (ho) txt(d, 'รับจาก กะ ' + ho.from + ' → ส่ง กะ ' + ho.to, 14, 110, W - 28, 18, 12, fg, 'bold');
+  // 4 groups strip
+  const bw = (W - 28 - 9) / 4;
+  [1, 2, 3, 4].forEach((g, i) => {
+    const sg = shiftOf(g, today), x = 14 + i * (bw + 3), y = H - 30;
+    const me = g === CFG.g;
+    rr(d, x, y, bw, 18, 5, me ? '#00000030' : sg === 'O' ? (DARK ? '#00000055' : '#ffffff66') : C[sg]);
+    txt(d, g + ' ' + SH[sg], x, y + 1, bw, 16, 10.5, me || sg === 'O' ? fg : onOf(sg), 'bold', 'c');
+  });
+  return d.getImage();
+}
+function nextWorkDay() { for (let i = 0; i < 14; i++) { const dt = addD(today, i), h = handover(dt); if (h && !(i === 0 && now >= new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), SHT[h.s][1]))) return {dt, h, i}; } return null; }
+function drawRelay(W, H) {
+  const d = canvas(W, H);
+  rr(d, 0, 0, W, H, 0, C.bg);
+  const nw = nextWorkDay();
+  if (!nw) { txt(d, 'ไม่พบกะใน 14 วัน', 0, H / 2 - 10, W, 20, 14, C.dim, 'semi', 'c'); return d.getImage(); }
+  const {dt, h, i} = nw, when = i === 0 ? 'วันนี้' : i === 1 ? 'พรุ่งนี้' : TH_D[dt.getDay()] + ' ' + dt.getDate() + ' ' + TH_MS[dt.getMonth()];
+  txt(d, 'SHIFT CALENDAR · ' + when, 14, 10, W - 28, 16, 11.5, C.dim, 'bold');
+  const n = scans(today, 20)[0];
+  if (n) txt(d, '⏰ ' + hm(n.ring), W - 120, 10, 106, 16, 11.5, C.ink, 'bold', 'r');
+  // relay: from -> me -> to
+  const y = 34, hgt = H - 34 - 40, sideW = (W - 28) * 0.27, midW = (W - 28) - sideW * 2 - 16;
+  const box = (x, w, g, s, big, label) => {
+    rr(d, x, y, w, hgt, 16, big ? C[s] : C.card);
+    const fg = big ? onOf(s) : C.ink;
+    txt(d, label, x, y + 8, w, 14, 10.5, big ? fg : C.dim, 'semi', 'c');
+    txt(d, 'กะ ' + g, x, y + (big ? 22 : 26), w, big ? 44 : 30, big ? 38 : 24, fg, 'heavy', 'c');
+    txt(d, NM[s] + (big ? ' ' + pad(SHT[s][0]) + '–' + pad(SHT[s][1] % 24) : ''), x, y + hgt - 24, w, 18, big ? 13 : 12, big ? fg : C[s], 'bold', 'c');
+  };
+  box(14, sideW, h.from, h.fs, false, 'รับกะจาก');
+  box(14 + sideW + 8, midW, CFG.g, h.s, true, 'เรา');
+  box(14 + sideW + 8 + midW + 8, sideW, h.to, h.ts, false, 'ส่งกะให้');
+  // arrows
+  txt(d, '›', 14 + sideW - 2, y + hgt / 2 - 12, 12, 24, 20, C.dim, 'heavy', 'c');
+  txt(d, '›', 14 + sideW + 8 + midW - 2, y + hgt / 2 - 12, 12, 24, 20, C.dim, 'heavy', 'c');
+  // progress of the shift
+  const st = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), SHT[h.s][0]), en = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), SHT[h.s][1]);
+  const frac = Math.max(0, Math.min(1, (now - st) / (en - st)));
+  const by = H - 26;
+  rr(d, 14, by, W - 28, 8, 4, C.line);
+  if (frac > 0) rr(d, 14, by, Math.max(8, (W - 28) * frac), 8, 4, C[h.s]);
+  const lbl = now < st ? 'เริ่มกะอีก ' + Math.ceil((st - now) / 36e5) + ' ชม.' : now < en ? 'ผ่านไป ' + Math.round(frac * 100) + '% · ลงกะ ' + pad(SHT[h.s][1] % 24) + ':00' : 'จบกะแล้ว';
+  txt(d, lbl, 14, by + 9, W - 28, 14, 10, C.dim, 'semi', 'c');
+  return d.getImage();
+}
+function drawWeek(W, H) {
+  const d = canvas(W, H);
+  rr(d, 0, 0, W, H, 0, C.bg);
+  txt(d, 'กะ ' + CFG.g + ' · 7 วันข้างหน้า', 14, 10, W - 28, 16, 11.5, C.dim, 'bold');
+  const n = scans(today, 20)[0];
+  if (n) txt(d, '⏰ ' + hm(n.ring), W - 120, 10, 106, 16, 11.5, C.ink, 'bold', 'r');
+  const cw = (W - 28 - 6 * 5) / 7, top = 32, ch = H - top - 12;
+  for (let i = 0; i < 7; i++) {
+    const dt = addD(today, i), k = keyOf(dt), e = CFG.days[k] || {}, s = shiftOf(CFG.g, dt), x = 14 + i * (cw + 5);
+    const off = s === 'O', hol = CFG.hol[k];
+    rr(d, x, top, cw, ch, 12, off ? C.card : C[s]);
+    const fg = off ? C.dim : onOf(s);
+    txt(d, TH_D[dt.getDay()], x, top + 6, cw, 14, 10.5, hol || dt.getDay() % 6 === 0 ? (off ? C.hol : fg) : fg, 'semi', 'c');
+    txt(d, dt.getDate(), x, top + 20, cw, 26, 21, fg, 'heavy', 'c');
+    txt(d, e.st === 'lv' ? 'ลา' : e.st === 'tr' ? 'อบรม' : NM[s], x, top + 48, cw, 16, 12, fg, 'bold', 'c');
+    if (!off) txt(d, pad(SHT[s][0]), x, top + 64, cw, 14, 10, fg, 'semi', 'c');
+    if (e.ox) { rr(d, x + 4, top + ch - 22, cw - 8, 16, 6, C.ok); txt(d, 'OT', x + 4, top + ch - 21, cw - 8, 14, 10, '#ffffff', 'bold', 'c'); }
+    if (i === 0) { const p = new Path(); p.addRoundedRect(new Rect(x + 1, top + 1, cw - 2, ch - 2), 11, 11); d.addPath(p); d.setStrokeColor(col(C.ink)); d.setLineWidth(2); d.strokePath(); }
+  }
+  return d.getImage();
+}
+function drawMonth(W, H) {
+  const d = canvas(W, H), y0 = today.getFullYear(), m0 = today.getMonth();
+  rr(d, 0, 0, W, H, 0, C.bg);
+  txt(d, TH_M[m0] + ' ' + (y0 + 543), 14, 10, W - 28, 24, 19, C.ink, 'heavy');
+  txt(d, 'กะ ' + CFG.g + (CFG.name ? ' · ' + CFG.name : ''), W - 150, 14, 136, 16, 12, C.dim, 'bold', 'r');
+  const n = new Date(y0, m0 + 1, 0).getDate(), first = new Date(y0, m0, 1).getDay(), rows = Math.ceil((first + n) / 7);
+  const gx = 14, gy = 40, cw = (W - 28 - 6 * 3) / 7, foot = 70, ch = Math.min(38, (H - gy - foot - 14 - (rows - 1) * 3) / rows);
+  TH_D.forEach((t, i) => txt(d, t, gx + i * (cw + 3), gy, cw, 12, 9.5, i % 6 === 0 ? C.hol : C.dim, 'semi', 'c'));
+  const cnt = {M: 0, A: 0, N: 0, O: 0}; let oth = 0, prem = 0;
+  for (let day = 1; day <= n; day++) {
+    const dt = new Date(y0, m0, day), k = keyOf(dt), e = CFG.days[k] || {}, s = shiftOf(CFG.g, dt), idx = first + day - 1;
+    const x = gx + (idx % 7) * (cw + 3), y = gy + 14 + Math.floor(idx / 7) * (ch + 3);
+    cnt[s]++; if (e.ox) oth += +e.oh || 0;
+    if (CFG.money && s !== 'O' && !e.st) prem += CFG.money.r[s] || 0;
+    rr(d, x, y, cw, ch, 7, s === 'O' ? C.card : C[s]);
+    const fg = s === 'O' ? C.dim : onOf(s);
+    txt(d, day, x + 3, y + 2, cw - 6, 14, 11, CFG.hol[k] && s === 'O' ? C.hol : fg, 'heavy');
+    // other groups as 3 tiny bars
+    const others = [1, 2, 3, 4].filter(g => g !== CFG.g), bw = (cw - 10) / 3;
+    others.forEach((g, j) => { const so = shiftOf(g, dt); rr(d, x + 3 + j * (bw + 2), y + ch - 7, bw, 3.5, 1.5, so === 'O' ? (DARK ? '#ffffff22' : '#00000022') : C[so]); });
+    if (e.ox) rr(d, x + cw - 9, y + 4, 6, 6, 3, C.ok);
+    if (e.st) rr(d, x + cw - 9, y + 4, 6, 6, 3, C.hol);
+    if (CFG.hol[k]) { const p = new Path(); p.addRoundedRect(new Rect(x + 0.75, y + 0.75, cw - 1.5, ch - 1.5), 6.5, 6.5); d.addPath(p); d.setStrokeColor(col(C.hol)); d.setLineWidth(1.5); d.strokePath(); }
+    if (day === today.getDate()) { const p = new Path(); p.addRoundedRect(new Rect(x - 1, y - 1, cw + 2, ch + 2), 8, 8); d.addPath(p); d.setStrokeColor(col(C.ink)); d.setLineWidth(2); d.strokePath(); }
+  }
+  // footer: counts + relay + next scan
+  const fy = H - foot;
+  const chip = (x, label, v, c) => { rr(d, x, fy, 48, 30, 9, C.card); txt(d, label, x, fy + 2, 48, 12, 9.5, c, 'bold', 'c'); txt(d, v, x, fy + 12, 48, 16, 13, C.ink, 'heavy', 'c'); };
+  chip(14, 'เช้า', cnt.M, C.M); chip(66, 'บ่าย', cnt.A, C.A); chip(118, 'ดึก', cnt.N, C.N); chip(170, 'OT ชม.', oth, C.ok);
+  const nw = nextWorkDay(), sc = scans(today, 20)[0];
+  if (nw) txt(d, 'กะถัดไป ' + NM[nw.h.s] + ' · รับจาก ' + nw.h.from + ' → ส่ง ' + nw.h.to, 226, fy, W - 240, 15, 10.5, C.ink, 'bold', 'r');
+  if (sc) txt(d, '⏰ ' + hm(sc.ring) + ' ' + sc.t, 226, fy + 15, W - 240, 15, 10.5, C.dim, 'semi', 'r');
+  if (CFG.money) txt(d, 'ค่ากะเดือนนี้ ≈ ฿' + Math.round(prem).toLocaleString('en-US'), 14, H - 32, W - 28, 16, 11, C.dim, 'semi', 'r');
+  txt(d, 'ข้อมูล ณ ' + CFG.made + ' · แก้ในแอปแล้วสร้างโค้ดใหม่', 14, H - 16, W - 28, 12, 8.5, C.dim, 'semi', 'r');
+  return d.getImage();
+}
+
+// ---------- build ----------
+const draw = {next: drawNext, today: drawToday, relay: drawRelay, week: drawWeek, month: drawMonth}[P] || drawRelay;
+const w = new ListWidget();
+w.setPadding(0, 0, 0, 0);
+w.backgroundColor = col(C.bg);
+w.backgroundImage = draw(SZ[0], SZ[1]);
+if (CFG.url) w.url = CFG.url;
+w.refreshAfterDate = new Date(Date.now() + 15 * 6e4);
+if (config.runsInWidget) Script.setWidget(w);
+else if (FAM === 'small') await w.presentSmall(); else if (FAM === 'large') await w.presentLarge(); else await w.presentMedium();
+Script.complete();
+</script>
+<nav id="nav">
+ <button data-s="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>หน้าหลัก</button>
+ <button data-s="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ปฏิทิน</button>
+ <button data-s="inc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>รายได้</button>
+ <button data-s="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l5 5v13H6z"/><path d="M9 12h7M9 16h7"/></svg>โน้ต</button>
+ <button data-s="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>ตั้งค่า</button>
+</nav>
+
+<script>
+{
+const VER=1;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH_M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_D=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const NM={M:'เช้า',A:'บ่าย',N:'ดึก',O:'หยุด'},SH={M:'ช',A:'บ',N:'ด',O:'–'},TIME={M:'08:00–16:00',A:'16:00–24:00',N:'00:00–08:00',O:''};
+// 4 กะ รอบ 12 วัน (บ่าย3 หยุด1 ดึก3 เช้า3 หยุด2) · วันแรกที่เข้าบ่ายในเดือน ม.ค. 2570: กะ1=2 กะ2=5 กะ3=8 กะ4=11
+const CYC=['A','A','A','O','N','N','N','M','M','M','O','O'],ANC={1:Date.UTC(2027,0,2),2:Date.UTC(2027,0,5),3:Date.UTC(2027,0,8),4:Date.UTC(2027,0,11)};
+const shift=(g,y,m,d)=>CYC[(((Date.UTC(y,m,d)-ANC[g])/864e5)%12+12)%12];
+const key=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const pk=k=>k.split('-').map(Number);
+const HOL={'2027-01-01':'วันขึ้นปีใหม่','2027-02-21':'มาฆบูชา','2027-02-22':'ชดเชยมาฆบูชา','2027-04-06':'วันจักรี','2027-04-13':'สงกรานต์','2027-04-14':'สงกรานต์','2027-04-15':'สงกรานต์','2027-05-01':'วันแรงงาน','2027-05-03':'ชดเชยวันแรงงาน','2027-05-04':'วันฉัตรมงคล','2027-05-20':'วิสาขบูชา','2027-06-03':'เฉลิมฯ พระราชินี','2027-07-18':'อาสาฬหบูชา','2027-07-19':'เข้าพรรษา / ชดเชย','2027-07-28':'เฉลิมฯ ร.10','2027-08-12':'วันแม่แห่งชาติ','2027-10-13':'วันนวมินทรมหาราช','2027-10-23':'วันปิยมหาราช','2027-10-25':'ชดเชยปิยมหาราช','2027-12-05':'วันพ่อแห่งชาติ','2027-12-06':'ชดเชยวันพ่อ','2027-12-10':'วันรัฐธรรมนูญ','2027-12-31':'วันสิ้นปี'};
+const fmt=(x,d=0)=>Number(x||0).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const td=new Date(),T={y:td.getFullYear(),m:td.getMonth(),d:td.getDate()},TK=key(T.y,T.m,T.d);
+const WID={today:'วันนี้ทุกกะ',week:'7 วันข้างหน้า',income:'รายได้เดือนนี้',ot:'OT เดือนนี้',notes:'ช่วยจำที่ใกล้ถึง',off:'นับถอยหลังวันหยุด',alarm:'สแกนเวลาครั้งถัดไป',mini:'ปฏิทินย่อเดือนนี้'};
+
+/* ---------- storage (this device only) ---------- */
+const DEF={name:'',g:3,sal:0,grade:'GD.6',team:null,useTeam:false,r:{M:0,A:0,N:0},ot:0,otH:8,widgets:['alarm','today','week','income','notes','off'],al:{in:true,out:true,ot:true}};
+const LS={get(k){try{return JSON.parse(localStorage.getItem('op2s.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('op2s.'+k,JSON.stringify(v))}catch(e){}}};
+let S={...DEF,...(LS.get('set')||{})},DAYS=LS.get('days')||{},NOTES=LS.get('notes')||{};
+const save=()=>{LS.set('set',S);LS.set('days',DAYS);LS.set('notes',NOTES)};
+let view={y:T.y,m:T.m},iview={y:T.y,m:T.m};
+
+/* ---------- money ---------- */
+const TM=()=>S.useTeam&&S.team&&S.team.tiers?S.team:null;
+const dayBase=t=>{for(const [up,a,b] of t.tiers)if(up==null||S.sal<=up)return a*S.sal+b;return 0};
+const rates=()=>{const t=TM();if(!t)return S.r;const D=dayBase(t);return {M:D*t.w.M,A:D*t.w.A,N:D*t.w.N}};
+const otRate=()=>{const t=TM();if(t&&t.otDiv)return S.sal/t.otDiv;return +S.ot||S.sal/30/8};
+const otH=()=>(TM()?.otH)||S.otH||8;
+const noBase=()=>!!TM()?.noBase?.includes(S.grade);
+function month(y,m,g=S.g,d1=1,d2=31){
+ const n=new Date(y,m+1,0).getDate(),R=rates(),c={M:0,A:0,N:0,O:0,lv:0,tr:0},pay={M:0,A:0,N:0};let ot=0,oth=0;
+ for(let d=Math.max(1,d1);d<=Math.min(n,d2);d++){const s=shift(g,y,m,d),e=DAYS[key(y,m,d)]||{};c[s]++;
+  if(s!=='O'){if(e.st==='lv')c.lv++;else if(e.st==='tr')c.tr++;else pay[s]+=R[s]}
+  if(s!=='O'&&e.st==='tr'){const x=TM()?.trainOT?.[s];if(x){ot+=otRate()*x*otH();oth+=otH()}}
+  if(e.ox&&e.oh){ot+=otRate()*e.ox*e.oh;oth+=+e.oh}}
+ const prem=pay.M+pay.A+pay.N;return {c,pay,prem,ot,oth,total:(noBase()?0:S.sal)+prem+ot};
+}
+
+/* ---------- group picker ---------- */
+function renderWho(){$('who').innerHTML=[1,2,3,4].map(g=>`<button aria-pressed="${g==S.g}" data-g="${g}" aria-label="กะ ${g}">${g}</button>`).join('')}
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.g=+b.dataset.g;save();renderAll()});
+
+/* ---------- handover: who hands over to me, who I hand over to ---------- */
+const thd=k=>{const [y,m,d]=pk(k);return `${TH_D[new Date(y,m-1,d).getDay()]} ${d} ${TH_MS[m-1]}`};
+const grpOn=(s,dt)=>[1,2,3,4].find(g=>shift(g,dt.getFullYear(),dt.getMonth(),dt.getDate())===s);
+const addD=(dt,n)=>new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+n);
+function handover(dt,g=S.g){const s=shift(g,dt.getFullYear(),dt.getMonth(),dt.getDate());if(s==='O')return null;
+ if(s==='M')return {s,from:{g:grpOn('N',dt),s:'N'},to:{g:grpOn('A',dt),s:'A'}};
+ if(s==='A')return {s,from:{g:grpOn('M',dt),s:'M'},to:{g:grpOn('N',addD(dt,1)),s:'N'}};
+ return {s,from:{g:grpOn('A',addD(dt,-1)),s:'A'},to:{g:grpOn('M',dt),s:'M'}};}
+function nextWork(){const now=new Date();for(let i=0;i<14;i++){const dt=new Date(T.y,T.m,T.d+i),h=handover(dt);if(h&&!(i===0&&now>=new Date(T.y,T.m,T.d,SHT[h.s][1])))return {dt,h,i}}return null}
+function renderSwapBox(){const nw=nextWork();if(!nw){$('swapbox').innerHTML='';return}
+ const {dt,h,i}=nw,when=i===0?'วันนี้':i===1?'พรุ่งนี้':thd(key(dt.getFullYear(),dt.getMonth(),dt.getDate()));
+ $('swapbox').innerHTML=`<div class="sw in"><h2>เรารับกะใคร<small>${when} · กะ${NM[h.s]} ${TIME[h.s]}</small></h2><p class="hb">กะ ${h.from.g}</p><p>เข้ากะต่อจาก กะ ${h.from.g} ที่ลงกะ${NM[h.from.s]}</p></div>
+<div class="sw out"><h2>ใครรับกะเรา<small>${when} · ลงกะ ${TIME[h.s].split('–')[1]}</small></h2><p class="hb">กะ ${h.to.g}</p><p>กะ ${h.to.g} เข้ากะ${NM[h.to.s]}ต่อจากเรา</p></div>`}
+
+/* ---------- widgets ---------- */
+function wToday(){
+ const cells=[1,2,3,4].map(g=>{const s=shift(g,T.y,T.m,T.d);return `<div class="${s}${g==S.g?' me':''}"><b>กะ ${g}</b><span>${NM[s]}</span></div>`}).join('');
+ const e=DAYS[TK]||{},h=HOL[TK];
+ const ho=handover(new Date(T.y,T.m,T.d)),mine=ho?`วันนี้รับกะจาก กะ ${ho.from.g} · ส่งกะให้ กะ ${ho.to.g}`:'';
+ return `<h3>${esc(S.name?'สวัสดี '+S.name:'วันนี้')} <small>${T.d} ${TH_M[T.m]} ${T.y+543}${h?' · '+esc(h):''}</small></h3><div class="today">${cells}</div>${mine?`<p style="margin:10px 0 0;font-weight:600">${mine}</p>`:''}`;
+}
+function wWeek(){let li='';for(let i=0;i<7;i++){const dt=new Date(T.y,T.m,T.d+i),y=dt.getFullYear(),m=dt.getMonth(),d=dt.getDate(),k=key(y,m,d),e=DAYS[k]||{};
+  const s=shift(S.g,y,m,d),ho=handover(dt),extra=ho?`<br><small>รับจาก กะ ${ho.from.g} → ส่งให้ กะ ${ho.to.g}</small>`:'';
+  li+=`<li><span style="white-space:nowrap">${esc(thd(k))}</span><span style="text-align:right"><span class="chip ${s}">${NM[s]}</span> <span class="dim">${TIME[s]}${extra}</span></span></li>`}
+ return `<h3>7 วันข้างหน้า <small>กะ ${S.g}</small></h3><ul class="lst">${li}</ul>`}
+function wIncome(){const r=month(T.y,T.m);return `<h3>รายได้เดือนนี้ <small>${TH_M[T.m]}</small></h3><div class="big">฿${fmt(r.total)}</div><p class="dim" style="margin:6px 0 0;font-size:14px">เงินเดือน ${fmt(S.sal)} + ค่ากะ ${fmt(r.prem)} + OT ${fmt(r.ot)}</p>`}
+function wOT(){const r=month(T.y,T.m);return `<h3>OT เดือนนี้</h3><div class="big">${fmt(r.oth,1)} <span style="font-size:20px">ชม.</span></div><p class="dim" style="margin:6px 0 0;font-size:14px">≈ ฿${fmt(r.ot)} · ${fmt(otRate(),2)} บาท/ชม. (×1)</p>`}
+const openNotes=()=>Object.entries(NOTES).filter(([,n])=>!n.done).sort((x,y)=>((x[1].date||'9')+(x[1].time||'')).localeCompare((y[1].date||'9')+(y[1].time||'')));
+function wNotes(){const a=openNotes().slice(0,5);return `<h3>ช่วยจำ <small>${a.length?'':'ยังไม่มีรายการ'}</small></h3><ul class="lst">${a.map(([,n])=>`<li><span>${esc(n.text)}</span><span class="${n.date&&n.date<=TK?'due':'dim'}">${n.date?esc(thd(n.date)):''} ${esc(n.time||'')}</span></li>`).join('')}</ul>`}
+function wOff(){let i=0;for(;i<14;i++){const dt=new Date(T.y,T.m,T.d+i),y=dt.getFullYear(),m=dt.getMonth(),d=dt.getDate(),e=DAYS[key(y,m,d)]||{};if(shift(S.g,y,m,d)==='O')break}
+ let nh='';for(let j=0;j<400;j++){const dt=new Date(T.y,T.m,T.d+j),k=key(dt.getFullYear(),dt.getMonth(),dt.getDate());if(HOL[k]){nh=`${HOL[k]} ${dt.getDate()} ${TH_MS[dt.getMonth()]} · อีก ${j} วัน`;break}}
+ return `<h3>วันหยุดถัดไป</h3><div class="big">${i===0?'วันนี้':'อีก '+i+' วัน'}</div><p class="dim" style="margin:6px 0 0;font-size:14px">นักขัตฤกษ์ถัดไป: ${esc(nh||'—')}</p>`}
+function wMini(){const n=new Date(T.y,T.m+1,0).getDate(),f=new Date(T.y,T.m,1).getDay();let c='<span></span>'.repeat(f);
+ for(let d=1;d<=n;d++){const s=shift(S.g,T.y,T.m,d);c+=`<span class="${s}" style="border-radius:6px;text-align:center;font-family:Kanit;font-size:13px;padding:3px 0;${d===T.d?'outline:2px solid var(--ink)':''}">${d}</span>`}
+ return `<h3>${TH_M[T.m]} <small>กะ ${S.g}</small></h3><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">${c}</div>`}
+const SHT={M:[8,16],A:[16,24],N:[0,8]};
+const pad2=n=>String(n).padStart(2,'0');
+function otStartDefault(k){const [y,m,d]=pk(k),s=shift(S.g,y,m-1,d);return s==='O'?'08:00':pad2(SHT[s][1]%24)+':00'}
+const atTime=(y,m0,d,hhmm)=>{const [h,mi]=hhmm.split(':').map(Number);return new Date(y,m0,d,h,mi)};
+function scanEvents(from,days){const out=[],al=S.al||{};
+ for(let i=0;i<days;i++){const dt=new Date(from.getFullYear(),from.getMonth(),from.getDate()+i),y=dt.getFullYear(),m=dt.getMonth(),d=dt.getDate(),k=key(y,m,d),e=DAYS[k]||{},s=shift(S.g,y,m,d);
+  const work=s!=='O'&&!e.st,hasOT=al.ot&&e.ox&&e.oh;
+  let ss=null,se=null,os=null,oe=null;
+  if(work){ss=new Date(y,m,d,SHT[s][0]);se=new Date(y,m,d,SHT[s][1])}
+  if(hasOT){os=atTime(y,m,d,e.os||otStartDefault(k));oe=new Date(+os+e.oh*36e5)}
+  const otAfter=work&&hasOT&&+os===+se,otBefore=work&&hasOT&&+oe===+ss;
+  if(work&&al.in&&!otBefore)out.push({k:k+'-in',dir:-1,at:ss,t:`Shift ⏰ สแกนเข้า กะ${NM[s]} ${pad2(ss.getHours())}:00`});
+  if(work&&al.out&&!otAfter)out.push({k:k+'-out',dir:1,at:se,t:`Shift ⏰ สแกนออก กะ${NM[s]} ${pad2(se.getHours())}:00`});
+  if(hasOT&&!otAfter)out.push({k:k+'-otin',dir:-1,at:os,t:`Shift ⏰ เข้า OT ×${e.ox} ${pad2(os.getHours())}:${pad2(os.getMinutes())}`+(otBefore?` ต่อด้วยกะ${NM[s]}`:'')});
+  if(hasOT&&!otBefore)out.push({k:k+'-otout',dir:1,at:oe,t:`Shift ⏰ ออก OT ${pad2(oe.getHours())}:${pad2(oe.getMinutes())}`+(otAfter?` (ทำต่อจากกะ${NM[s]})`:'')});
+ }
+ out.forEach(x=>x.ring=new Date(+x.at+x.dir*15*6e4));return out.filter(x=>x.ring>new Date()).sort((a,b)=>a.ring-b.ring)}
+function wAlarm(){const n=scanEvents(new Date(T.y,T.m,T.d),14)[0];
+ if(!n)return `<h3>สแกนเวลาครั้งถัดไป</h3><p class="dim" style="margin:0">ยังไม่ได้เปิดการแจ้งเตือน ไปที่ ตั้งค่า → นาฬิกาปลุกสแกนเวลา</p>`;
+ const ring=n.ring,k=key(ring.getFullYear(),ring.getMonth(),ring.getDate());
+ return `<h3>สแกนเวลาครั้งถัดไป <small>${n.dir<0?'ก่อนเข้า':'หลังออก'} 15 นาที</small></h3><div class="big">${pad2(ring.getHours())}:${pad2(ring.getMinutes())}</div><p class="dim" style="margin:6px 0 0;font-size:14px">${esc(thd(k))} · ${esc(n.t.replace('Shift ⏰ ',''))}</p>`}
+const icsT=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+function buildICS(evs){const now=icsT(new Date());const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shift Calendar//TH','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Shift Calendar สแกนเวลา'];
+ for(const e of evs){L.push('BEGIN:VEVENT','UID:op2-'+e.k+'@op2shift','DTSTAMP:'+now,'DTSTART:'+icsT(e.at),'DURATION:PT10M','SUMMARY:'+e.t,'BEGIN:VALARM','ACTION:AUDIO',(e.dir<0?'TRIGGER:-PT15M':'TRIGGER:PT15M'),'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e.t,(e.dir<0?'TRIGGER:-PT15M':'TRIGGER:PT15M'),'END:VALARM','END:VEVENT')}
+ L.push('END:VCALENDAR');return L.join('\r\n')}
+const WF={alarm:wAlarm,today:wToday,week:wWeek,income:wIncome,ot:wOT,notes:wNotes,off:wOff,mini:wMini};
+function renderBoard(){$('board').innerHTML=S.widgets.filter(w=>WF[w]).map(w=>`<div class="card w">${WF[w]()}</div>`).join('')||'<p class="dim">ยังไม่ได้เลือก widget กด "จัดวาง widgets"</p>'}
+function renderWEdit(){const order=[...S.widgets,...Object.keys(WID).filter(k=>!S.widgets.includes(k))];
+ $('wlist').innerHTML=order.map(k=>`<li><label><input type="checkbox" data-w="${k}" ${S.widgets.includes(k)?'checked':''}>${WID[k]}</label><button data-up="${k}" aria-label="เลื่อนขึ้น">↑</button><button data-dn="${k}" aria-label="เลื่อนลง">↓</button></li>`).join('')}
+$('editbtn').onclick=()=>{const on=$('wedit').classList.toggle('on');$('editbtn').textContent=on?'เสร็จ':'จัดวาง widgets';renderWEdit()};
+$('wlist').addEventListener('click',e=>{const t=e.target;let w=S.widgets.slice();
+ if(t.dataset.w)w=t.checked?[...w,t.dataset.w]:w.filter(x=>x!==t.dataset.w);
+ else if(t.dataset.up||t.dataset.dn){const k=t.dataset.up||t.dataset.dn,i=w.indexOf(k);if(i<0)return;const j=t.dataset.up?i-1:i+1;if(j<0||j>=w.length)return;[w[i],w[j]]=[w[j],w[i]]}
+ else return;S.widgets=w;save();renderBoard();renderWEdit()});
+
+/* ---------- calendar ---------- */
+function renderCal(){
+ const {y,m}=view,n=new Date(y,m+1,0).getDate(),f=new Date(y,m,1).getDay();
+ $('mt').textContent=`${TH_M[m]} ${y+543}`;
+ let h=TH_D.map(x=>`<div class="wd">${x}</div>`).join('')+'<div class="d e"></div>'.repeat(f);const hl=[];
+ for(let d=1;d<=n;d++){const k=key(y,m,d),wd=new Date(y,m,d).getDay(),e=DAYS[k]||{};if(HOL[k])hl.push(d+' '+HOL[k]);
+  const rows=[1,2,3,4].map(g=>{const s=shift(g,y,m,d);return `<div class="r ${s}${g==S.g?' me':''}"><i>${g}</i><span>${SH[s]}</span></div>`}).join('');
+  const tg=(e.ox?`<span class="ot">OT</span>`:'')+(e.st==='lv'?'<span class="lv">ลา</span>':'')+(e.st==='tr'?'<span>อบรม</span>':'')+(e.note?'<span>✎</span>':'');
+  h+=`<button class="d${wd%6===0?' we':''}${HOL[k]?' h':''}${k===TK?' t':''}" data-k="${k}" aria-label="${d} ${TH_M[m]}"><span class="n">${d}</span>${rows}<span class="tg">${tg}</span></button>`}
+ $('grid').innerHTML=h;$('hols').textContent=hl.length?'วันหยุด: '+hl.join(' · '):'';
+ $('msum').innerHTML=[1,2,3,4].map(g=>{const c=month(y,m,g).c;return `<div class="${g==S.g?'me':''}"><b>กะ ${g}</b><br><span style="color:var(--M)">ช ${c.M}</span> · <span style="color:var(--A)">บ ${c.A}</span> · <span style="color:var(--N)">ด ${c.N}</span> · <span class="dim">หยุด ${c.O}</span></div>`}).join('');
+}
+const mv=(o,dl)=>{const d=new Date(o.y,o.m+dl,1);o.y=d.getFullYear();o.m=d.getMonth()};
+$('pm').onclick=()=>{mv(view,-1);renderCal()};$('nm').onclick=()=>{mv(view,1);renderCal()};$('tm').onclick=()=>{view={y:T.y,m:T.m};renderCal()};
+
+/* ---------- day sheet ---------- */
+let cur=null,dr={};
+const OX=[[0,'ไม่มี'],[1,'×1'],[1.5,'×1.5'],[3,'×3']],ST=[['','ปกติ'],['tr','อบรม'],['lv','ลา']];
+function opts(){
+ $('oto').innerHTML=OX.map(([v,l])=>`<button data-ox="${v}" aria-pressed="${(dr.ox||0)==v}">${l}</button>`).join('');
+ $('sto').innerHTML=ST.map(([v,l])=>`<button data-st="${v}" aria-pressed="${(dr.st||'')===v}">${l}</button>`).join('');
+}
+function openDay(k){cur=k;dr={...(DAYS[k]||{})};const [y,m,d]=pk(k);const my=shift(S.g,y,m-1,d);
+ $('sht').textContent=`${d} ${TH_M[m-1]} ${y+543}${HOL[k]?' · '+HOL[k]:''}`;
+ $('shs').innerHTML=[1,2,3,4].map(g=>{const s=shift(g,y,m-1,d);return `<span class="chip ${s}" style="${g==S.g?'outline:2px solid var(--ink)':''}">กะ ${g} ${NM[s]}</span>`}).join('');
+ const ho=handover(new Date(y,m-1,d));$('sho').textContent=ho?`กะ ${S.g} เข้า${NM[ho.s]}: รับกะจาก กะ ${ho.from.g} · ส่งกะให้ กะ ${ho.to.g}`:`กะ ${S.g} หยุด`;
+ $('oth').value=dr.oh??'';$('ots').value=dr.os||otStartDefault(cur);$('shn').value=dr.note||'';opts();$('sheet').classList.add('on')}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)openDay(b.dataset.k)});
+$('oto').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dr.ox=+b.dataset.ox;if(dr.ox&&!$('oth').value)$('oth').value=otH();opts()});
+$('sto').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dr.st=b.dataset.st;opts()});
+const closeSheet=()=>{$('sheet').classList.remove('on');cur=null};
+$('shc').onclick=closeSheet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeSheet()});
+$('shok').onclick=()=>{const v={};
+ if(dr.ox){v.ox=dr.ox;v.oh=+$('oth').value||0;v.os=$('ots').value||otStartDefault(cur)}if(dr.st)v.st=dr.st;const nt=$('shn').value.trim();if(nt)v.note=nt.slice(0,500);
+ if(Object.keys(v).length)DAYS[cur]=v;else delete DAYS[cur];save();closeSheet();renderAll()};
+
+/* ---------- income ---------- */
+let rng=[1,31];
+function renderInc(){const {y,m}=iview,n=new Date(y,m+1,0).getDate();if(rng[1]>n||rng[1]<rng[0])rng[1]=n;
+ $('ir1').innerHTML=Array.from({length:n},(_,i)=>`<option${i+1===rng[0]?' selected':''}>${i+1}</option>`).join('');
+ $('ir2').innerHTML=Array.from({length:n},(_,i)=>`<option${i+1===Math.min(rng[1],n)?' selected':''}>${i+1}</option>`).join('');
+ const r=month(y,m,S.g,rng[0],rng[1]),R=rates();$('it').textContent=`${TH_M[m]} ${y+543} · กะ ${S.g}`;
+ const L=[['เงินเดือน'+(S.grade?' ('+esc(S.grade)+')':'')+(noBase()?' · ไม่รวมในยอด':''),S.sal],[`ค่ากะดึก (${R.N?Math.round(r.pay.N/R.N):0} วัน × ${fmt(R.N,2)})`,r.pay.N],[`ค่ากะบ่าย (${R.A?Math.round(r.pay.A/R.A):0} วัน × ${fmt(R.A,2)})`,r.pay.A],[`ค่ากะเช้า (${R.M?Math.round(r.pay.M/R.M):0} วัน × ${fmt(R.M,2)})`,r.pay.M],[`OT (${fmt(r.oth,1)} ชม.)`,r.ot]];
+ $('ilines').innerHTML=L.map(([a,b])=>`<div class="ln"><span>${a}</span><span>${fmt(b,2)}</span></div>`).join('');
+ $('itot').textContent='฿'+fmt(r.total,2);
+ const mx=Math.max(r.c.M,r.c.A,r.c.N,r.c.O,1);
+ $('ibars').innerHTML=[['M','เช้า'],['A','บ่าย'],['N','ดึก'],['O','หยุด']].map(([k,l])=>`<div><span style="width:40px">${l}</span><i class="${k}" style="width:${r.c[k]/mx*60}%"></i><em>${r.c[k]} วัน</em></div>`).join('')
+  +`<p class="dim" style="font-size:14px">ลา ${r.c.lv} · อบรม ${r.c.tr} วัน (ไม่คิดค่ากะ)</p>`;
+ $('iform').textContent=(S.sal?`ค่ากะ ${fmt(r.prem)} บาท = ${fmt(r.prem/S.sal*100,1)}% ของเงินเดือน · `:'')+`ค่ากะ = วันเช้า×${fmt(R.M,2)} + วันบ่าย×${fmt(R.A,2)} + วันดึก×${fmt(R.N,2)} · OT = ชม. × ${fmt(otRate(),2)} × ตัวคูณ · วันลา/อบรม ไม่คิดค่ากะ${TM()?.trainOT?.A?' · อบรมตรงกะบ่าย ได้ OT ×'+TM().trainOT.A:''}`;
+}
+$('ipm').onclick=()=>{mv(iview,-1);rng=[1,31];renderInc()};$('inm').onclick=()=>{mv(iview,1);rng=[1,31];renderInc()};
+$('ir1').onchange=()=>{rng[0]=+$('ir1').value;if(rng[1]<rng[0])rng[1]=rng[0];renderInc()};$('ir2').onchange=()=>{rng[1]=+$('ir2').value;if(rng[0]>rng[1])rng[0]=rng[1];renderInc()};
+
+/* ---------- swaps list + notes ---------- */
+function renderNotes(){const all=Object.entries(NOTES).sort((a,b)=>(+!!a[1].done)-(+!!b[1].done)||((a[1].date||'9')+(a[1].time||'')).localeCompare((b[1].date||'9')+(b[1].time||'')));
+ $('nlist').innerHTML=all.map(([id,n])=>`<div class="note${n.done?' done':''}"><input type="checkbox" data-done="${id}" ${n.done?'checked':''} aria-label="เสร็จแล้ว"><div>${esc(n.text)}<br><small class="${!n.done&&n.date&&n.date<=TK?'due':'dim'}">${n.date?esc(thd(n.date)):'ไม่ระบุวัน'} ${esc(n.time||'')}</small></div>${n.date?`<button data-ics="${id}" aria-label="เพิ่มลงปฏิทิน">📅</button>`:''}<button data-del="${id}" aria-label="ลบ">✕</button></div>`).join('')||'<p class="dim">ยังไม่มีโน้ต</p>'}
+$('nform').addEventListener('submit',e=>{e.preventDefault();const t=$('nt').value.trim();if(!t)return;NOTES['n'+Date.now().toString(36)]={text:t.slice(0,300),date:$('nd').value||'',time:$('nh').value||'',done:false};$('nt').value='';save();renderAll()});
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+$('nlist').addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.done){NOTES[t.dataset.done].done=t.checked;save();renderAll()}
+ if(t.dataset.del){delete NOTES[t.dataset.del];save();renderAll()}
+ if(t.dataset.ics){const n=NOTES[t.dataset.ics],d=n.date.replace(/-/g,''),tm=(n.time||'08:00').replace(':','')+'00',tx=n.text.replace(/[,;\\\n]/g,' ');
+  dl('op2-'+n.date+'.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shift Calendar//TH','BEGIN:VEVENT','UID:'+t.dataset.ics+'@op2shift','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Asia/Bangkok:'+d+'T'+tm,'DURATION:PT30M','SUMMARY:'+tx,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx,'TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar')}});
+
+/* ---------- settings ---------- */
+const F=['sn','sg','ss','sgr','sw','rM','rA','rN','so','soh'];
+function renderSet(){const R=rates(),t=TM(),al=S.al||{};$('ain').checked=!!al.in;$('aout').checked=!!al.out;$('aot').checked=!!al.ot;$('sn').value=S.name;$('sg').value=S.g;$('ss').value=S.sal||'';$('sgr').value=S.grade||'GD.6';
+ $('sw').checked=!!t;$('sw').disabled=!S.team;
+ $('fsrc').textContent=S.team?`ไฟล์ทีม: ${S.team.name||'ไม่มีชื่อ'}${t?' · กำลังใช้สูตรนี้ (ช่องอัตราด้านล่างคำนวณให้อัตโนมัติ)':' · ปิดอยู่ ใช้อัตราที่กรอกเอง'}`:'ยังไม่ได้นำเข้าไฟล์ตั้งค่าทีม · กรอกอัตราของตัวเอง หรือกด "นำเข้าไฟล์ตั้งค่าทีม" ด้านล่าง';
+ for(const k of['M','A','N']){$('r'+k).value=(+R[k]).toFixed(2);$('r'+k).disabled=!!t}
+ $('so').value=otRate().toFixed(2);$('so').disabled=!!(t&&t.otDiv);$('soh').value=otH();$('soh').disabled=!!(t&&t.otH)}
+function upd(){S.name=$('sn').value.trim();S.g=+$('sg').value;S.sal=+$('ss').value||0;S.grade=$('sgr').value;
+ const was=!!TM();S.useTeam=$('sw').checked&&!!S.team;
+ if(was&&!S.useTeam){const R0={...S.r};S.useTeam=true;S.r=rates();S.ot=otRate();S.useTeam=false}
+ else if(!S.useTeam){S.r={M:+$('rM').value||0,A:+$('rA').value||0,N:+$('rN').value||0};S.ot=+$('so').value||0;S.otH=+$('soh').value||8}
+ save();renderAll()}
+F.forEach(i=>$(i).addEventListener('change',upd));
+['ain','aout','aot'].forEach(i=>$(i).addEventListener('change',()=>{S.al={in:$('ain').checked,out:$('aout').checked,ot:$('aot').checked};save();renderBoard()}));
+$('mkal').onclick=()=>{const days=+$('arng').value,evs=scanEvents(new Date(T.y,T.m,T.d),days);
+ if(!evs.length){$('amsg').textContent='ไม่มีเวลาให้แจ้งเตือนในช่วงนี้ (เช็กว่าติ๊กอย่างน้อย 1 ข้อ)';return}
+ dl(`op2-alarm-${key(T.y,T.m,T.d)}.ics`,buildICS(evs),'text/calendar');$('amsg').textContent=`สร้าง ${evs.length} รายการ (${days} วัน) แล้ว เปิดไฟล์เพื่อเพิ่มลงปฏิทิน`};
+const stamp=()=>key(T.y,T.m,T.d);
+function widgetCode(){const from=new Date(T.y,T.m,1),to=new Date(T.y,T.m,T.d+75),days={};
+ for(const [k,e] of Object.entries(DAYS)){const [y,m,d]=pk(k),dt=new Date(y,m-1,d);if(dt>=from&&dt<=to){const o={};for(const f of['ox','oh','os','st'])if(e[f]!=null)o[f]=e[f];if(Object.keys(o).length)days[k]=o}}
+ const R=rates(),cfg={g:S.g,name:S.name||'',made:`${T.d} ${TH_MS[T.m]} ${T.y+543}`,url:location.protocol==='https:'?location.href.split('#')[0]:'',days,hol:HOL,al:S.al||{},money:$('wmoney').checked?{r:{M:+R.M.toFixed(2),A:+R.A.toFixed(2),N:+R.N.toFixed(2)}}:null};
+ return $('wtpl').textContent.replace(/\/\*CFG\*\/[\s\S]*?\/\*END\*\//,()=>JSON.stringify(cfg))}
+$('wgen').onclick=()=>{const c=widgetCode();$('wcode').value=c;$('wcode').style.display='block';$('wcopy').disabled=$('wdl').disabled=false;$('wmsg').textContent=`สร้างแล้ว (${Math.round(c.length/1024)} KB) · กะ ${S.g} · ข้อมูล OT/ลา/อบรม ถึง 75 วันข้างหน้า`};
+$('wcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('wcode').value);$('wmsg').textContent='คัดลอกแล้ว ไปวางใน Scriptable ได้เลย'}catch(e){$('wcode').select();$('wmsg').textContent='คัดลอกอัตโนมัติไม่ได้ กดค้างในกล่องโค้ด → เลือกทั้งหมด → คัดลอก'}};
+$('wdl').onclick=()=>{dl('Shift Calendar.js',$('wcode').value,'text/javascript');$('wmsg').textContent='ดาวน์โหลดแล้ว เปิดไฟล์ → แชร์ → Scriptable ได้เช่นกัน'};
+$('bk').onclick=()=>{dl(`op2-backup-${stamp()}.json`,JSON.stringify({app:'op2shift',v:VER,set:S,days:DAYS,notes:NOTES}),'application/json');$('bmsg').textContent='บันทึกไฟล์แล้ว เก็บไว้ใน Files / Google Drive หรือส่งเข้า LINE ตัวเอง'};
+async function readFile(inp){const f=inp.files[0];inp.value='';if(!f)return null;try{return JSON.parse(await f.text())}catch(e){$('bmsg').textContent='อ่านไฟล์ไม่ได้';return null}}
+$('rs').onchange=async e=>{const j=await readFile(e.target);if(!j)return;if(j.app!=='op2shift'||!j.set){$('bmsg').textContent='ไม่ใช่ไฟล์สำรองของ Shift Calendar';return}
+ S={...DEF,...j.set};DAYS=j.days||{};NOTES=j.notes||{};save();renderAll();renderSet();$('bmsg').textContent='นำเข้าข้อมูลสำรองแล้ว'};
+$('tf').onchange=async e=>{const j=await readFile(e.target);if(!j)return;if(j.app!=='op2shift-team'){$('bmsg').textContent='ไม่ใช่ไฟล์ตั้งค่าทีม';return}
+ if(j.tiers&&j.w){S.team={name:String(j.name||'').slice(0,80),tiers:j.tiers,w:j.w,otDiv:+j.otDiv||0,otH:+j.otH||0,trainOT:j.trainOT||{},noBase:j.noBase||[]};S.useTeam=true}
+ else if(j.r){S.r=j.r;if(j.ot)S.ot=j.ot;S.useTeam=false}
+ save();renderAll();renderSet();$('bmsg').textContent='ใช้ค่าตั้งค่าทีมแล้ว ตรวจเงินเดือนและระดับของตัวเองอีกครั้ง'};
+$('mkteam').onclick=()=>{const o=S.team&&S.useTeam?{...S.team}:{name:'อัตรากรอกเอง',r:S.r,ot:S.ot};dl('op2-team.json',JSON.stringify({app:'op2shift-team',v:2,...o}),'application/json');$('bmsg').textContent='สร้างไฟล์ตั้งค่าทีมแล้ว (ไม่มีชื่อ เงินเดือน หรือโน้ต)'};
+let wipeArm=0;$('wipe').onclick=()=>{if(Date.now()-wipeArm>5000){wipeArm=Date.now();$('wipe').textContent='กดอีกครั้งเพื่อยืนยันลบ';return}
+ try{Object.keys(localStorage).filter(k=>k.startsWith('op2s.')).forEach(k=>localStorage.removeItem(k))}catch(e){}S={...DEF};DAYS={};NOTES={};$('wipe').textContent='ลบข้อมูลทั้งหมดในเครื่องนี้';renderAll();showConsent()};
+
+/* ---------- consent ---------- */
+function showConsent(){$('cok').checked=false;$('cgo').disabled=true;$('consent').classList.add('on')}
+$('cok').onchange=()=>{$('cgo').disabled=!$('cok').checked};
+$('cgo').onclick=()=>{LS.set('consent',{v:VER,at:new Date().toISOString()});$('consent').classList.remove('on');if(!S.sal)go('set')};
+$('readc').onclick=showConsent;
+
+/* ---------- nav ---------- */
+const SECS=['home','cal','inc','notes','set'];
+function go(s){if(!SECS.includes(s))s='home';SECS.forEach(x=>$(x).classList.toggle('on',x===s));
+ document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});scrollTo(0,0)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'',b.dataset.s==='home'?location.pathname:'#'+b.dataset.s);go(b.dataset.s)}});
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+function renderAll(){renderWho();renderSwapBox();renderBoard();if($('wedit').classList.contains('on'))renderWEdit();renderCal();renderInc();renderNotes();if(!document.activeElement?.closest?.('#set'))renderSet()}
+renderAll();go(location.hash.slice(1));
+if((LS.get('consent')||{}).v!==VER)showConsent();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

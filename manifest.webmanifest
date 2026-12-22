@@ -1,0 +1,16 @@
+{
+  "name": "Shift Calendar",
+  "short_name": "Shift Calendar",
+  "description": "ตารางกะ 4 กะ ค่ากะ OT แลกกะ และช่วยจำ (ข้อมูลอยู่ในเครื่อง)",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#B3100F",
+  "theme_color": "#B3100F",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
