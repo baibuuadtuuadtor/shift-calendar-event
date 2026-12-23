@@ -1,6 +1,6 @@
 // ปฏิทินนำโชค offline cache. Bump VERSION on every release so phones pick up the new app.
-const VERSION = 'op2-v12';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './goat-mark.png'];
+const VERSION = 'op2-v13';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './goat-mark.png', './goat-mark-redx.png', './goat-mark-black.png', './icon-180-redx.png', './icon-180-black.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

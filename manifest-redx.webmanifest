@@ -1,0 +1,29 @@
+{
+  "name": "ปฏิทินนำโชค by เพิ่มร้านชำ",
+  "short_name": "ปฏิทินนำโชค",
+  "description": "ปฏิทินกะ ค่ากะ OT วันดีจีน เซียมซี ดูดวง สีมงคล · by เพิ่มร้านชำ",
+  "lang": "th",
+  "start_url": "./?icon=redx",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#B3100F",
+  "theme_color": "#B3100F",
+  "icons": [
+    {
+      "src": "icon-192-redx.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512-redx.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512-maskable-redx.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

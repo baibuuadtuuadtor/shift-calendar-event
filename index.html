@@ -13,6 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<script>(function(){var q=new URLSearchParams(location.search).get('icon'),s={};try{s=JSON.parse(localStorage.getItem('op2s.set'))||{}}catch(e){}
+if(q&&!/^(red|redx|black)$/.test(q))q=null;var ic=q||s.icon||'red';if(q&&s.icon!==q){s.icon=q;try{localStorage.setItem('op2s.set',JSON.stringify(s))}catch(e){}}
+window.__ICON=ic;if(ic!=='red'){var x='-'+ic;document.querySelector('link[rel=apple-touch-icon]').href='icon-180'+x+'.png';document.querySelector('link[rel=icon]').href='icon-192'+x+'.png';document.querySelector('link[rel=manifest]').href='manifest'+x+'.webmanifest';if(ic==='black')document.querySelector('meta[name=theme-color]').content='#14110b';}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -219,6 +222,8 @@ nav button[aria-current=page] svg{color:var(--M)}
  <p class="dim" style="font-size:13px;text-align:center">ดวง สีมงคล และเซียมซี ใช้ตามความเชื่อไทย-จีน เพื่อความบันเทิงและเป็นกำลังใจ · ปฏิทินนำโชค by เพิ่มร้านชำ</p>
 </section>
 
+<style>.icg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.icx{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);border-radius:16px;padding:10px 6px;cursor:pointer;text-align:center;font-size:13px;line-height:1.25}
+.icx input{display:none}.icx img{width:64px;height:64px;border-radius:15px}.icx:has(input:checked){border-color:var(--M);background:color-mix(in srgb,var(--M) 14%,transparent)}</style>
 <!-- SETTINGS -->
 <style>
 .fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
@@ -271,6 +276,16 @@ nav button[aria-current=page] svg{color:var(--M)}
   <textarea id="wcode" readonly aria-label="โค้ด widget" style="width:100%;height:120px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2);color:var(--ink);font:12px/1.4 ui-monospace,monospace;display:none"></textarea>
   <p class="dim" id="wmsg" style="font-size:14px"></p>
   <p class="dim" style="font-size:14px;margin-bottom:0">วิธีใช้: คัดลอกโค้ด → เปิด Scriptable → + → วางโค้ด → ตั้งชื่อ "ปฏิทินนำโชค" → ไปหน้าจอโฮม กดค้าง → + → Scriptable → เลือกขนาด → แตะ widget → Script: ปฏิทินนำโชค · Parameter: next / today / relay / week / month / <b>notes</b> (โน้ต + OT · ขนาดใหญ่) (เติม dark หรือ light ต่อท้ายเพื่อบังคับธีม เช่น <b>month dark</b>) · แก้ OT หรือเปลี่ยนกะในแอปแล้ว ให้สร้างโค้ดใหม่แล้ววางทับ</p>
+ </div>
+<div class="card" id="iconcard">
+  <h3 style="font-size:20px;margin-bottom:6px">ไอคอนแอป</h3>
+  <p class="dim" style="font-size:14px;margin:0 0 10px">เลือกไอคอนบนหน้าจอโฮม · ชุด Exclusive จาก เพิ่มร้านชำ</p>
+  <div class="icg">
+   <label class="icx"><input type="radio" name="icsel" value="red"><img src="icon-180.png" alt=""><span>แดงคลาสสิก</span></label>
+   <label class="icx"><input type="radio" name="icsel" value="redx"><img src="icon-180-redx.png" alt=""><span>แดงทอง<br>Exclusive</span></label>
+   <label class="icx"><input type="radio" name="icsel" value="black"><img src="icon-180-black.png" alt=""><span>ดำทอง<br>Exclusive</span></label>
+  </div>
+  <div id="icstep" class="dim" style="font-size:14px;line-height:1.55;margin-top:10px"></div>
  </div>
  <div class="card">
   <h3 style="font-size:20px;margin-bottom:10px">สำรอง & ย้ายเครื่อง</h3>
@@ -938,6 +953,20 @@ function renderBD(){
 function saveBD(){const d=$('bdd').value;const prev=S.bd||{};const yChanged=d&&(!prev.d||prev.d.slice(0,4)!==d.slice(0,4));S.bd={d,n:$('bdn').checked,z:yChanged?null:(prev.z!=null||document.activeElement===$('bdz')?+$('bdz').value:null)};save();renderBD()}
 $('bdd').onchange=saveBD;$('bdn').onchange=saveBD;$('bdz').onchange=()=>{S.bd={...(S.bd||{}),z:+$('bdz').value};save();renderBD()};
 
+
+/* ---------- app icon ---------- */
+(function(){const ic=window.__ICON||'red';document.querySelectorAll('header .mk').forEach(m=>m.src=ic==='red'?'goat-mark.png':'goat-mark-'+ic+'.png');
+ const base=location.origin+location.pathname;
+ function step(v){const url=base+(v==='red'?'':'?icon='+v),changed=v!==ic||!/[?&]icon=/.test(location.search)&&v!=='red';
+  $('icstep').innerHTML=(v===ic&&!(v!=='red'&&!/[?&]icon=/.test(location.search))?'<b style="color:var(--ok)">✓ ไอคอนนี้ใช้อยู่</b><br>':'')+
+  '<b>วิธีเปลี่ยนไอคอนบนหน้าจอโฮม</b> (iPhone จำรูปไอคอนตอนเพิ่มลงหน้าจอโฮม จึงต้องเพิ่มใหม่ 1 ครั้ง)<br>'+
+  '1. กด <b>สำรองข้อมูล (ไฟล์)</b> ด้านล่างก่อน · การลบไอคอนแอปบน iPhone จะลบข้อมูลในแอปด้วย<br>'+
+  '2. กด <b>คัดลอกลิงก์ไอคอนนี้</b> แล้วเปิดลิงก์ใน Safari (Android ใช้ Chrome)<br>'+
+  '3. ลบไอคอนแอปเดิมออกจากหน้าจอโฮม<br>4. ใน Safari แตะแชร์ → <b>เพิ่มไปยังหน้าจอโฮม</b> จะได้ไอคอนใหม่<br>5. เปิดแอปจากไอคอนใหม่ → ตั้งค่า → <b>นำเข้าไฟล์สำรอง</b><br>'+
+  `<button class="btn" id="iccopy" style="margin-top:8px">คัดลอกลิงก์ไอคอนนี้</button> <span id="icurl" style="font-size:12px;word-break:break-all">${url}</span>`;
+  $('iccopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('iccopy').textContent='คัดลอกแล้ว ✓'}catch(e){prompt('คัดลอกลิงก์นี้',url)}}}
+ document.querySelectorAll('input[name=icsel]').forEach(r=>{r.checked=r.value===ic;r.onchange=()=>{S.icon=r.value;save();step(r.value)}});
+ step(ic);})();
 /* ---------- nav ---------- */
 const SECS=['home','cal','inc','notes','luck','set'];
 function go(s){if(!SECS.includes(s))s='home';SECS.forEach(x=>$(x).classList.toggle('on',x===s));
@@ -950,8 +979,8 @@ function renderAll(){renderLuck();renderWho();renderSwapBox();renderBoard();if($
 renderAll();go(location.hash.slice(1));
 if((LS.get('consent')||{}).v!==VER)showConsent();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
 $('wtheme').value=S.wtheme||'auto';$('wtheme').onchange=()=>{S.wtheme=$('wtheme').value;save()};
+}
 </script>
 </body>
 </html>
