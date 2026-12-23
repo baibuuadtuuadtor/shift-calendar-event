@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shift Calendar</title>
+<title>ปฏิทินนำโชค by เพิ่มร้านชำ</title>
 <meta name="claude:search" content="An installable shift-work app for a four-group rotating roster. It shows every group's shift each day with public holidays, shows shift handover (which group hands over to me and which group takes over from me), overtime, training, leave, notes and reminders, and works out monthly pay from salary, shift premiums and overtime. Graphite dark and light look with amber, orange and indigo shift colours, like a roster planner.">
 <meta name="theme-color" content="#B3100F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Shift Calendar">
+<meta name="apple-mobile-web-app-title" content="ปฏิทินนำโชค">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -31,13 +31,13 @@ button{cursor:pointer}
 <body>
 <style>
 header{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#C8141C,#8E0A0E);color:#FFF4DC;border-bottom:2px solid #E8B64C;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
-header h1{font-size:21px;white-space:nowrap}@media (max-width:430px){header>.dim{display:none}#who button{min-width:38px}}
+header .ttl{display:flex;flex-direction:column;line-height:1}header h1{font-size:21px;white-space:nowrap}header .ttl small{font-size:11px;color:#FFE7B8;margin-top:2px;letter-spacing:.3px}@media (max-width:430px){header>.dim{display:none}#who button{min-width:38px}}
 header h1 b{color:#FFD54A}header .dim{color:#FFE7B8!important}header .mk{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px #FFD54A;flex:none}
 #who{display:flex;gap:5px;margin-left:auto}
 #who button{border:1px solid rgb(255 220 150/.45);background:rgb(255 255 255/.12);color:#FFF4DC;border-radius:10px;min-width:42px;height:40px;font-family:Kanit;font-weight:600}
 #who button[aria-pressed=true]{background:#FFD54A;color:#5a0000;border-color:#FFD54A}
 main{max-width:1100px;margin:0 auto;padding:14px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav button{background:none;border:0;padding:9px 2px 11px;font-size:12.5px;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav svg{width:24px;height:24px}
 nav button[aria-current=page]{color:var(--ink)}
@@ -52,7 +52,7 @@ nav button[aria-current=page] svg{color:var(--M)}
 .sec{display:none}.sec.on{display:block}
 .inp{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink);width:100%}
 </style>
-<header><img class="mk" src="goat-mark.png" alt=""><h1>Shift <b>Calendar</b></h1><span class="dim" style="margin-left:auto;font-size:14px">กะ</span><div id="who" style="margin-left:0" aria-label="กะของฉัน"></div></header>
+<header><img class="mk" src="goat-mark.png" alt=""><div class="ttl"><h1>ปฏิทิน<b>นำโชค</b></h1><small>by เพิ่มร้านชำ</small></div><span class="dim" style="margin-left:auto;font-size:14px">กะ</span><div id="who" style="margin-left:0" aria-label="กะของฉัน"></div></header>
 
 <main>
 <!-- HOME -->
@@ -169,6 +169,56 @@ nav button[aria-current=page] svg{color:var(--M)}
  </div>
 </section>
 
+<!-- LUCK -->
+<style>
+#luck .card{margin-bottom:14px}
+.lh{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lh small{font-family:"IBM Plex Sans Thai";font-weight:400;color:var(--dim);font-size:13px}
+.sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.sw2{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center}
+.sw2 i{width:34px;height:34px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
+.sw2 b{display:block;font-family:Kanit;font-weight:600;font-size:15px}.sw2 span{font-size:13px;color:var(--dim)}
+.sw2.bad{border-style:dashed;opacity:.85}
+.lday{display:flex;gap:12px;align-items:center}
+.lday .big{font-family:'Kanit';font-weight:700;font-size:44px;line-height:1;padding:6px 14px;border-radius:14px;background:var(--bg2);color:var(--dim)}
+.lday .big.l1{background:color-mix(in srgb,var(--M) 22%,transparent);color:var(--M)}.lday .big.l2{background:var(--M);color:var(--onM)}
+#ssbox{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0}
+#tube{width:120px;height:170px;position:relative;transform-origin:50% 90%}
+#tube.shake{animation:shk .16s ease-in-out 8}
+@keyframes shk{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}100%{transform:rotate(-12deg)}}
+#stick{position:absolute;left:52px;top:10px;width:16px;height:120px;border-radius:6px;background:linear-gradient(#FFD54A,#C99A1E);box-shadow:0 0 0 1.5px #7a4e00;opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+#stick.up{opacity:1;transform:translateY(-70px) rotate(8deg)}
+#ssr{width:100%}
+.ssr{border-radius:16px;padding:14px;background:var(--bg2);border:1px solid var(--line)}
+.ssr .no{display:flex;justify-content:space-between;align-items:baseline}
+.ssr .no b{font-family:Kanit;font-size:28px}.ssr .lv{font-family:Kanit;font-weight:600;padding:2px 12px;border-radius:999px}
+.lv.v3{background:var(--M);color:var(--onM)}.lv.v2{background:color-mix(in srgb,var(--M) 25%,transparent);color:var(--ink)}.lv.v1{background:var(--line);color:var(--ink)}.lv.v0{background:color-mix(in srgb,var(--hol) 18%,transparent);color:var(--hol)}
+.ssr .vs{font-family:Kanit;font-size:18px;margin:8px 0;color:var(--M);line-height:1.35}
+.ssr dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:15px}.ssr dt{color:var(--dim)}.ssr dd{margin:0}
+.bdf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:12px}
+.bdf label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--dim)}.bdf .ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+#bdo h4{font-family:Kanit;font-size:17px;margin:14px 0 6px}
+#bdo p{margin:4px 0}
+.zt{display:inline-block;font-family:Kanit;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);margin-right:6px}
+.zt.bad{color:var(--hol);border-color:var(--hol)}.zt.good{color:var(--M);border-color:var(--M)}
+.d .lk{font-size:9px;font-family:Kanit;font-weight:700;color:var(--M);line-height:1;margin-left:auto}
+.d .lk.l2{background:var(--M);color:var(--onM);border-radius:4px;padding:1px 3px}
+.d .top{display:flex;align-items:center;gap:2px}
+</style>
+<section class="sec" id="luck">
+ <div class="card"><h3 class="lh">สีมงคลวันนี้ <small id="lcday"></small></h3><div class="sws" id="lcol"></div></div>
+ <div class="card"><h3 class="lh">วันดีตามปฏิทินจีน <small>黄道吉日</small></h3><div id="lchn"></div></div>
+ <div class="card"><h3 class="lh">เซียมซี <small>ตั้งจิตอธิษฐาน แล้วเขย่า</small></h3>
+  <div id="ssbox"><svg id="tube" viewBox="0 0 120 170" aria-hidden="true"><g><rect x="26" y="40" width="68" height="124" rx="10" fill="#B3100F" stroke="#FFD54A" stroke-width="4"/><rect x="26" y="58" width="68" height="10" fill="#FFD54A"/><rect x="26" y="140" width="68" height="10" fill="#FFD54A"/><text x="60" y="114" text-anchor="middle" font-size="34" fill="#FFD54A" font-family="serif">籤</text>
+   <g fill="#E8B64C" stroke="#7a4e00" stroke-width="1.2"><rect x="34" y="14" width="8" height="40" rx="3"/><rect x="45" y="6" width="8" height="48" rx="3"/><rect x="56" y="10" width="8" height="44" rx="3"/><rect x="67" y="4" width="8" height="50" rx="3"/><rect x="78" y="16" width="8" height="38" rx="3"/></g></g></svg>
+   <button class="btn" id="ssgo" style="background:var(--M);color:var(--onM);border:0;font-family:Kanit;font-weight:600;font-size:18px;padding:0 26px">เขย่าเซียมซี</button>
+   <div id="ssr"></div></div></div>
+ <div class="card"><h3 class="lh">ดูดวงวันเกิด <small>สีรถ · สีเสื้อ · เลขมงคล · ดวงปี 2570</small></h3>
+  <div class="bdf"><label>วันเกิด<input class="inp" type="date" id="bdd"></label><label>ปีนักษัตร<select class="inp" id="bdz"></select></label><label class="ck"><input type="checkbox" id="bdn" style="width:22px;height:22px">เกิดวันพุธหลัง 18:00 (พุธกลางคืน)</label></div>
+  <div id="bdo"><p class="dim">ใส่วันเกิด แล้วดูผลได้ทันที (บันทึกไว้ในเครื่องนี้เท่านั้น)</p></div></div>
+ <p class="dim" style="font-size:13px;text-align:center">ดวง สีมงคล และเซียมซี ใช้ตามความเชื่อไทย-จีน เพื่อความบันเทิงและเป็นกำลังใจ · ปฏิทินนำโชค by เพิ่มร้านชำ</p>
+</section>
+
 <!-- SETTINGS -->
 <style>
 .fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
@@ -211,16 +261,16 @@ nav button[aria-current=page] svg{color:var(--M)}
   </div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="mkal">สร้างไฟล์นาฬิกาปลุก (.ics)</button></div>
   <p class="dim" id="amsg" style="font-size:14px"></p>
-  <p class="dim" style="font-size:14px;margin-bottom:0"><b>iPhone:</b> เปิดไฟล์ → "เพิ่มทั้งหมด" ลงปฏิทิน · ตั้งค่า → การแจ้งเตือน → ปฏิทิน เปิดเสียง และ "แจ้งเตือนที่สำคัญ/Time Sensitive" · <b>Android:</b> เปิดไฟล์ด้วยแอปปฏิทินของเครื่อง (Samsung/Xiaomi) แล้วนำเข้า · ถ้าแก้ OT หรือเปลี่ยนกะ ให้ลบรายการ "Shift ⏰" เก่าในปฏิทินแล้วสร้างใหม่</p>
+  <p class="dim" style="font-size:14px;margin-bottom:0"><b>iPhone:</b> เปิดไฟล์ → "เพิ่มทั้งหมด" ลงปฏิทิน · ตั้งค่า → การแจ้งเตือน → ปฏิทิน เปิดเสียง และ "แจ้งเตือนที่สำคัญ/Time Sensitive" · <b>Android:</b> เปิดไฟล์ด้วยแอปปฏิทินของเครื่อง (Samsung/Xiaomi) แล้วนำเข้า · ถ้าแก้ OT หรือเปลี่ยนกะ ให้ลบรายการ "นำโชค ⏰" เก่าในปฏิทินแล้วสร้างใหม่</p>
  </div>
  <div class="card" style="margin-bottom:14px">
   <h3 style="font-size:20px;margin-bottom:6px">Widget หน้าจอโฮม iPhone (Scriptable)</h3>
-  <p class="dim" style="font-size:14px;margin:0 0 10px">สร้างโค้ดสำหรับแอปฟรี <b>Scriptable</b> ได้ widget 5 แบบ: นับถอยหลังสแกนเวลา · กะวันนี้ · รับ-ส่งกะ · 7 วัน · ทั้งเดือน ทำงานในเครื่อง ไม่ต่อเน็ต</p>
-  <div class="fs"><label class="ck wf"><input id="wmoney" type="checkbox">แสดงค่ากะเดือนนี้ใน widget ขนาดใหญ่ (คนอื่นที่เห็นหน้าจอจะเห็นด้วย)</label></div>
+  <p class="dim" style="font-size:14px;margin:0 0 10px">สร้างโค้ดสำหรับแอปฟรี <b>Scriptable</b> ได้ widget 6 แบบ: นับถอยหลังสแกนเวลา · กะวันนี้ · รับ-ส่งกะ · 7 วัน · ทั้งเดือน ทำงานในเครื่อง ไม่ต่อเน็ต</p>
+  <div class="fs"><label>ธีม widget<select class="inp" id="wtheme"><option value="auto">ตามโหมดของเครื่อง (มืด/สว่างอัตโนมัติ)</option><option value="dark">มืดเสมอ (แดงเข้ม)</option><option value="light">สว่างเสมอ (ครีมทอง)</option></select></label><label class="ck wf"><input id="wnotes" type="checkbox" checked>แสดงข้อความโน้ตใน widget notes (คนที่เห็นหน้าจอโฮมจะอ่านได้)</label><label class="ck wf"><input id="wmoney" type="checkbox">แสดงค่ากะเดือนนี้ใน widget ขนาดใหญ่ (คนอื่นที่เห็นหน้าจอจะเห็นด้วย)</label></div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="wgen">สร้างโค้ด Widget</button><button class="btn" id="wcopy" disabled>คัดลอกโค้ด</button><button class="btn" id="wdl" disabled>ดาวน์โหลด .js</button></div>
   <textarea id="wcode" readonly aria-label="โค้ด widget" style="width:100%;height:120px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2);color:var(--ink);font:12px/1.4 ui-monospace,monospace;display:none"></textarea>
   <p class="dim" id="wmsg" style="font-size:14px"></p>
-  <p class="dim" style="font-size:14px;margin-bottom:0">วิธีใช้: คัดลอกโค้ด → เปิด Scriptable → + → วางโค้ด → ตั้งชื่อ "Shift Calendar" → ไปหน้าจอโฮม กดค้าง → + → Scriptable → เลือกขนาด → แตะ widget → Script: Shift Calendar · Parameter: next / today / relay / week / month · แก้ OT หรือเปลี่ยนกะในแอปแล้ว ให้สร้างโค้ดใหม่แล้ววางทับ</p>
+  <p class="dim" style="font-size:14px;margin-bottom:0">วิธีใช้: คัดลอกโค้ด → เปิด Scriptable → + → วางโค้ด → ตั้งชื่อ "ปฏิทินนำโชค" → ไปหน้าจอโฮม กดค้าง → + → Scriptable → เลือกขนาด → แตะ widget → Script: ปฏิทินนำโชค · Parameter: next / today / relay / week / month / <b>notes</b> (โน้ต + OT · ขนาดใหญ่) (เติม dark หรือ light ต่อท้ายเพื่อบังคับธีม เช่น <b>month dark</b>) · แก้ OT หรือเปลี่ยนกะในแอปแล้ว ให้สร้างโค้ดใหม่แล้ววางทับ</p>
  </div>
  <div class="card">
   <h3 style="font-size:20px;margin-bottom:10px">สำรอง & ย้ายเครื่อง</h3>
@@ -270,7 +320,7 @@ nav button[aria-current=page] svg{color:var(--M)}
 </style>
 <div class="ov" id="consent" role="dialog" aria-modal="true" aria-labelledby="cht"><div class="card">
  <h3 id="cht">ก่อนเริ่มใช้งาน</h3>
- <p style="margin:0">Shift Calendar เป็นแอปส่วนตัวสำหรับดูตารางกะและคำนวณรายได้ของตัวเอง</p>
+ <p style="margin:0">ปฏิทินนำโชค เป็นแอปส่วนตัวสำหรับดูตารางกะและคำนวณรายได้ของตัวเอง</p>
  <ul>
   <li><b>ข้อมูลเก็บในเครื่องนี้เท่านั้น</b> ทั้งเงินเดือน OT และโน้ต ไม่มีการส่งไปเซิร์ฟเวอร์ใด</li>
   <li>ตัวเลขเงินเป็น<b>การประมาณ</b>จากอัตราที่คุณใส่เอง อาจไม่ตรงกับสลิปจริง และยังไม่หักภาษีหรือรายการหักต่างๆ</li>
@@ -282,8 +332,8 @@ nav button[aria-current=page] svg{color:var(--M)}
  <button class="btn pri" id="cgo" disabled style="width:100%">เริ่มใช้งาน</button>
 </div></div>
 
-<script type="text/plain" id="wtpl">// Shift Calendar · Scriptable widget (iPhone / iPad)
-// สร้างจากแอป Shift Calendar · ข้อมูลทั้งหมดอยู่ในสคริปต์นี้ ไม่ต่อเน็ต ไม่ส่งข้อมูลออก
+<script type="text/plain" id="wtpl">// ปฏิทินนำโชค · Scriptable widget (iPhone / iPad)
+// สร้างจากแอป ปฏิทินนำโชค · ข้อมูลทั้งหมดอยู่ในสคริปต์นี้ ไม่ต่อเน็ต ไม่ส่งข้อมูลออก
 // Widget Parameter (กดค้างที่ widget → แก้ไข widget → Parameter):
 //   ว่าง   = เลือกแบบอัตโนมัติตามขนาด (เล็ก: next · กลาง: relay · ใหญ่: month)
 //   next   = นับถอยหลังสแกนเวลาครั้งถัดไป (เล็ก)
@@ -291,6 +341,8 @@ nav button[aria-current=page] svg{color:var(--M)}
 //   relay  = รับกะจาก → เรา → ส่งกะให้ (กลาง)
 //   week   = 7 วันข้างหน้า (กลาง)
 //   month  = ปฏิทินทั้งเดือน + สรุป (ใหญ่)
+//   notes  = โน้ตช่วยจำ + OT ที่ทำแล้ว + OT ที่กำลังมา (ใหญ่)
+//   เติม dark / light ต่อท้ายเพื่อบังคับธีม เช่น month dark
 // ข้อมูล OT/ลา/อบรม เป็นภาพ ณ ตอนสร้างโค้ด ถ้าแก้ในแอป ให้สร้างโค้ดใหม่แล้ววางทับ
 
 const CFG = /*CFG*/{"g":3,"name":"","made":"2026-12-22","url":"","days":{},"hol":{},"al":{"in":true,"out":true,"ot":true},"money":null}/*END*/;
@@ -343,7 +395,9 @@ function scans(from, days) {
 }
 
 // ---------- look ----------
-const DARK = Device.isUsingDarkAppearance();
+const PRAW = (args.widgetParameter || '').trim().toLowerCase().split(/[\s,·]+/).filter(Boolean);
+const THM = PRAW.find(t => /^(dark|light|มืด|สว่าง)$/.test(t)) || CFG.theme || 'auto';
+const DARK = /dark|มืด/.test(THM) ? true : /light|สว่าง/.test(THM) ? false : Device.isUsingDarkAppearance();
 const C = DARK
   ? {bg: '#1A0606', card: '#2C0B0B', line: '#4A1B15', ink: '#FBEBD0', dim: '#C79A78', M: '#F2C14E', A: '#FF7A45', N: '#D2557A', O: '#4A1B15', hol: '#FF4D4D', onM: '#2a1800', onA: '#2a0a00', onN: '#2a0510', ok: '#4ccf86'}
   : {bg: '#FBF3E4', card: '#FFFBF3', line: '#E8CFA4', ink: '#3B0A0A', dim: '#8A5A44', M: '#D49A12', A: '#E0561F', N: '#7A1424', O: '#EAD8B8', hol: '#C8102E', onM: '#2a1800', onA: '#ffffff', onN: '#FFE2A0', ok: '#1f8a4c'};
@@ -374,9 +428,10 @@ function ring(d, cx, cy, r, w, frac, color, track) {
 
 // ---------- widget sizes (points) ----------
 const BIG = Device.screenSize().width >= 428;
-const FAM = config.widgetFamily || ({next: 'small', today: 'small', relay: 'medium', week: 'medium', month: 'large'}[(args.widgetParameter || '').trim()] || 'medium');
+const PD = PRAW.find(t => ['next', 'today', 'relay', 'week', 'month', 'notes'].includes(t));
+const FAM = config.widgetFamily || ({next: 'small', today: 'small', relay: 'medium', week: 'medium', month: 'large', notes: 'large'}[PD] || 'medium');
 const SZ = {small: BIG ? [170, 170] : [158, 158], medium: BIG ? [364, 170] : [338, 158], large: BIG ? [364, 382] : [338, 354], extraLarge: [715, 330]}[FAM] || [338, 158];
-const P = (args.widgetParameter || '').trim().toLowerCase() || {small: 'next', medium: 'relay', large: 'month', extraLarge: 'month'}[FAM] || 'relay';
+const P = PD || {small: 'next', medium: 'relay', large: 'month', extraLarge: 'month'}[FAM] || 'relay';
 const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
 // ---------- designs ----------
@@ -422,7 +477,7 @@ function drawRelay(W, H) {
   const nw = nextWorkDay();
   if (!nw) { txt(d, 'ไม่พบกะใน 14 วัน', 0, H / 2 - 10, W, 20, 14, C.dim, 'semi', 'c'); return d.getImage(); }
   const {dt, h, i} = nw, when = i === 0 ? 'วันนี้' : i === 1 ? 'พรุ่งนี้' : TH_D[dt.getDay()] + ' ' + dt.getDate() + ' ' + TH_MS[dt.getMonth()];
-  txt(d, 'SHIFT CALENDAR · ' + when, 14, 10, W - 28, 16, 11.5, C.dim, 'bold');
+  txt(d, 'ปฏิทินนำโชค · ' + when, 14, 10, W - 28, 16, 11.5, C.dim, 'bold');
   const n = scans(today, 20)[0];
   if (n) txt(d, '⏰ ' + hm(n.ring), W - 120, 10, 106, 16, 11.5, C.ink, 'bold', 'r');
   // relay: from -> me -> to
@@ -475,9 +530,10 @@ function drawMonth(W, H) {
   const d = canvas(W, H), y0 = today.getFullYear(), m0 = today.getMonth();
   rr(d, 0, 0, W, H, 0, C.bg);
   txt(d, TH_M[m0] + ' ' + (y0 + 543), 14, 10, W - 28, 24, 19, C.ink, 'heavy');
-  txt(d, 'กะ ' + CFG.g + (CFG.name ? ' · ' + CFG.name : ''), W - 150, 14, 136, 16, 12, C.dim, 'bold', 'r');
+  txt(d, 'กะ ' + CFG.g + (CFG.name ? ' · ' + CFG.name : ''), W - 170, 10, 154, 15, 12, C.dim, 'bold', 'r');
+  txt(d, 'ข้อมูล ณ ' + CFG.made, W - 170, 25, 154, 12, 8.5, C.dim, 'semi', 'r');
   const n = new Date(y0, m0 + 1, 0).getDate(), first = new Date(y0, m0, 1).getDay(), rows = Math.ceil((first + n) / 7);
-  const gx = 14, gy = 40, cw = (W - 28 - 6 * 3) / 7, foot = 70, ch = Math.min(38, (H - gy - foot - 14 - (rows - 1) * 3) / rows);
+  const gx = 14, gy = 40, cw = (W - 28 - 6 * 3) / 7, foot = 50, bot = 14, ch = Math.min(46, (H - gy - 14 - foot - bot - 10 - (rows - 1) * 3) / rows);
   TH_D.forEach((t, i) => txt(d, t, gx + i * (cw + 3), gy, cw, 12, 9.5, i % 6 === 0 ? C.hol : C.dim, 'semi', 'c'));
   const cnt = {M: 0, A: 0, N: 0, O: 0}; let oth = 0, prem = 0;
   for (let day = 1; day <= n; day++) {
@@ -496,20 +552,74 @@ function drawMonth(W, H) {
     if (CFG.hol[k]) { const p = new Path(); p.addRoundedRect(new Rect(x + 0.75, y + 0.75, cw - 1.5, ch - 1.5), 6.5, 6.5); d.addPath(p); d.setStrokeColor(col(C.hol)); d.setLineWidth(1.5); d.strokePath(); }
     if (day === today.getDate()) { const p = new Path(); p.addRoundedRect(new Rect(x - 1, y - 1, cw + 2, ch + 2), 8, 8); d.addPath(p); d.setStrokeColor(col(C.ink)); d.setLineWidth(2); d.strokePath(); }
   }
-  // footer: counts + relay + next scan
-  const fy = H - foot;
-  const chip = (x, label, v, c) => { rr(d, x, fy, 48, 30, 9, C.card); txt(d, label, x, fy + 2, 48, 12, 9.5, c, 'bold', 'c'); txt(d, v, x, fy + 12, 48, 16, 13, C.ink, 'heavy', 'c'); };
-  chip(14, 'เช้า', cnt.M, C.M); chip(66, 'บ่าย', cnt.A, C.A); chip(118, 'ดึก', cnt.N, C.N); chip(170, 'OT ชม.', oth, C.ok);
-  const nw = nextWorkDay(), sc = scans(today, 20)[0];
-  if (nw) txt(d, 'กะถัดไป ' + NM[nw.h.s] + ' · รับจาก ' + nw.h.from + ' → ส่ง ' + nw.h.to, 226, fy, W - 240, 15, 10.5, C.ink, 'bold', 'r');
-  if (sc) txt(d, '⏰ ' + hm(sc.ring) + ' ' + sc.t, 226, fy + 15, W - 240, 15, 10.5, C.dim, 'semi', 'r');
-  if (CFG.money) txt(d, 'ค่ากะเดือนนี้ ≈ ฿' + Math.round(prem).toLocaleString('en-US'), 14, H - 32, W - 28, 16, 11, C.dim, 'semi', 'r');
-  txt(d, 'ข้อมูล ณ ' + CFG.made + ' · แก้ในแอปแล้วสร้างโค้ดใหม่', 14, H - 16, W - 28, 12, 8.5, C.dim, 'semi', 'r');
+  // footer: counts + relay + next scan (kept clear of the rounded corners)
+  const fy = H - bot - 38;
+  const chip = (x, label, v, c) => { rr(d, x, fy, 46, 36, 9, C.card); txt(d, label, x, fy + 3, 46, 12, 9.5, c, 'bold', 'c'); txt(d, v, x, fy + 15, 46, 18, 14, C.ink, 'heavy', 'c'); };
+  chip(16, 'เช้า', cnt.M, C.M); chip(66, 'บ่าย', cnt.A, C.A); chip(116, 'ดึก', cnt.N, C.N); chip(166, 'OT ชม.', oth, C.ok);
+  const nw = nextWorkDay(), sc = scans(today, 20)[0], rx = 218, rw = W - rx - 22;
+  const lines = [];
+  if (nw) lines.push(['กะถัดไป ' + NM[nw.h.s] + ' · ' + nw.h.from + '→' + nw.h.to, C.ink, 'bold']);
+  if (sc) lines.push(['⏰ ' + hm(sc.ring) + ' ' + sc.t, C.dim, 'semi']);
+  if (CFG.money) lines.push(['ค่ากะเดือนนี้ ≈ ฿' + Math.round(prem).toLocaleString('en-US'), C.dim, 'semi']);
+  lines.forEach((l, i) => txt(d, l[0], rx, fy + (lines.length < 3 ? 4 : 0) + i * 12.5, rw, 13, 9.8, l[1], l[2], 'r'));
+  return d.getImage();
+}
+
+function drawNotes(W, H) {
+  const d = canvas(W, H), y0 = today.getFullYear(), m0 = today.getMonth();
+  rr(d, 0, 0, W, H, 0, C.bg);
+  txt(d, 'โน้ต & OT', 14, 10, 200, 24, 19, C.ink, 'heavy');
+  txt(d, 'กะ ' + CFG.g + (CFG.name ? ' · ' + CFG.name : ''), W - 170, 10, 154, 15, 12, C.dim, 'bold', 'r');
+  txt(d, 'ข้อมูล ณ ' + CFG.made, W - 170, 25, 154, 12, 8.5, C.dim, 'semi', 'r');
+  // collect OT
+  const past = [], next = [];
+  Object.keys(CFG.days).sort().forEach(k => {
+    const e = CFG.days[k]; if (!e.ox || !e.oh) return;
+    const [y, m, dd] = k.split('-').map(Number), dt = new Date(y, m - 1, dd), st = otStart(dt, e), en = new Date(+st + e.oh * 36e5);
+    const it = {dt, st, en, x: e.ox, h: +e.oh};
+    if (en <= now) { if (y === y0 && m - 1 === m0) past.push(it); } else next.push(it);
+  });
+  const sum = a => a.reduce((t, i) => t + i.h, 0);
+  const colW = (W - 28 - 10) / 2, top = 42;
+  const box = (x, title, sub, list, done) => {
+    rr(d, x, top, colW, 136, 12, C.card);
+    txt(d, title, x + 10, top + 7, colW - 20, 15, 11.5, done ? C.ok : C.A, 'heavy');
+    txt(d, sub, x + 10, top + 7, colW - 20, 15, 10, C.dim, 'bold', 'r');
+    if (!list.length) txt(d, done ? 'ยังไม่มี OT เดือนนี้' : 'ยังไม่มี OT ที่ลงไว้', x + 10, top + 56, colW - 20, 16, 11, C.dim, 'semi', 'c');
+    list.slice(0, 4).forEach((it, i) => {
+      const yy = top + 28 + i * 26;
+      rr(d, x + 8, yy, colW - 16, 22, 7, done ? C.bg : C.bg);
+      txt(d, it.dt.getDate() + ' ' + TH_MS[it.dt.getMonth()], x + 14, yy + 4, 52, 14, 10.5, C.ink, 'heavy');
+      txt(d, '×' + it.x + ' · ' + it.h + ' ชม.', x + 56, yy + 4.5, colW - 70, 14, 9.3, done ? C.dim : C.ink, 'semi');
+      const dl = Math.round((new Date(it.dt.getFullYear(), it.dt.getMonth(), it.dt.getDate()) - today) / 864e5);
+      txt(d, done ? '✓' : (dl <= 0 ? hm(it.st) : 'อีก ' + dl + ' วัน'), x + 14, yy + 4, colW - 28, 14, 10, done ? C.ok : C.A, 'bold', 'r');
+    });
+    if (list.length > 4) txt(d, '+ อีก ' + (list.length - 4) + ' รายการ', x + 10, top + 136 - 15, colW - 20, 12, 8.5, C.dim, 'semi', 'r');
+  };
+  box(14, 'OT ทำแล้ว', TH_MS[m0] + ' ' + sum(past) + ' ชม.', past.slice(-4).reverse().concat(past.length > 4 ? [] : []), true);
+  box(14 + colW + 10, 'OT กำลังมา', sum(next) + ' ชม.', next, false);
+  // notes
+  const ny = top + 146, nb = H - 14;
+  rr(d, 14, ny, W - 28, nb - ny, 12, C.card);
+  txt(d, 'โน้ต · ช่วยจำ', 24, ny + 7, 200, 15, 11.5, C.M, 'heavy');
+  const notes = (CFG.notes || []).slice();
+  txt(d, notes.length ? notes.length + ' รายการ' : '', W - 190, ny + 7, 166, 15, 10, C.dim, 'bold', 'r');
+  if (!notes.length) txt(d, 'ไม่มีโน้ตที่ค้างอยู่ · เพิ่มได้ในแอป แท็บโน้ต', 24, ny + 60, W - 48, 16, 11, C.dim, 'semi', 'c');
+  const rows = Math.floor((nb - ny - 30) / 24);
+  notes.slice(0, rows).forEach((n, i) => {
+    const yy = ny + 27 + i * 24;
+    let when = '', late = false;
+    if (n.d) { const [y, m, dd] = n.d.split('-').map(Number), dt = new Date(y, m - 1, dd); when = dd + ' ' + TH_MS[m - 1] + (n.tm ? ' ' + n.tm : ''); late = dt < today; if (+dt === +today) when = 'วันนี้' + (n.tm ? ' ' + n.tm : ''); }
+    rr(d, 24, yy + 6, 6, 6, 3, late ? C.hol : C.M);
+    txt(d, n.t, 36, yy, W - 36 - 24 - 92, 16, 11.5, C.ink, 'semi');
+    txt(d, when, W - 24 - 90, yy + 1, 90, 15, 10, late ? C.hol : C.dim, 'bold', 'r');
+  });
+  if (notes.length > rows) txt(d, '+ อีก ' + (notes.length - rows) + ' โน้ตในแอป', 24, nb - 16, W - 48, 12, 8.5, C.dim, 'semi', 'r');
   return d.getImage();
 }
 
 // ---------- build ----------
-const draw = {next: drawNext, today: drawToday, relay: drawRelay, week: drawWeek, month: drawMonth}[P] || drawRelay;
+const draw = {next: drawNext, today: drawToday, relay: drawRelay, week: drawWeek, month: drawMonth, notes: drawNotes}[P] || drawRelay;
 const w = new ListWidget();
 w.setPadding(0, 0, 0, 0);
 w.backgroundColor = col(C.bg);
@@ -525,6 +635,7 @@ Script.complete();
  <button data-s="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>ปฏิทิน</button>
  <button data-s="inc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>รายได้</button>
  <button data-s="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l5 5v13H6z"/><path d="M9 12h7M9 16h7"/></svg>โน้ต</button>
+ <button data-s="luck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 5.6L20 8.3l-4.3 3.9L17 18l-5-3-5 3 1.3-5.8L4 8.3l5.6-.7z"/></svg>ดวง</button>
  <button data-s="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>ตั้งค่า</button>
 </nav>
 
@@ -620,18 +731,18 @@ function scanEvents(from,days){const out=[],al=S.al||{};
   if(work){ss=new Date(y,m,d,SHT[s][0]);se=new Date(y,m,d,SHT[s][1])}
   if(hasOT){os=atTime(y,m,d,e.os||otStartDefault(k));oe=new Date(+os+e.oh*36e5)}
   const otAfter=work&&hasOT&&+os===+se,otBefore=work&&hasOT&&+oe===+ss;
-  if(work&&al.in&&!otBefore)out.push({k:k+'-in',dir:-1,at:ss,t:`Shift ⏰ สแกนเข้า กะ${NM[s]} ${pad2(ss.getHours())}:00`});
-  if(work&&al.out&&!otAfter)out.push({k:k+'-out',dir:1,at:se,t:`Shift ⏰ สแกนออก กะ${NM[s]} ${pad2(se.getHours())}:00`});
-  if(hasOT&&!otAfter)out.push({k:k+'-otin',dir:-1,at:os,t:`Shift ⏰ เข้า OT ×${e.ox} ${pad2(os.getHours())}:${pad2(os.getMinutes())}`+(otBefore?` ต่อด้วยกะ${NM[s]}`:'')});
-  if(hasOT&&!otBefore)out.push({k:k+'-otout',dir:1,at:oe,t:`Shift ⏰ ออก OT ${pad2(oe.getHours())}:${pad2(oe.getMinutes())}`+(otAfter?` (ทำต่อจากกะ${NM[s]})`:'')});
+  if(work&&al.in&&!otBefore)out.push({k:k+'-in',dir:-1,at:ss,t:`นำโชค ⏰ สแกนเข้า กะ${NM[s]} ${pad2(ss.getHours())}:00`});
+  if(work&&al.out&&!otAfter)out.push({k:k+'-out',dir:1,at:se,t:`นำโชค ⏰ สแกนออก กะ${NM[s]} ${pad2(se.getHours())}:00`});
+  if(hasOT&&!otAfter)out.push({k:k+'-otin',dir:-1,at:os,t:`นำโชค ⏰ เข้า OT ×${e.ox} ${pad2(os.getHours())}:${pad2(os.getMinutes())}`+(otBefore?` ต่อด้วยกะ${NM[s]}`:'')});
+  if(hasOT&&!otBefore)out.push({k:k+'-otout',dir:1,at:oe,t:`นำโชค ⏰ ออก OT ${pad2(oe.getHours())}:${pad2(oe.getMinutes())}`+(otAfter?` (ทำต่อจากกะ${NM[s]})`:'')});
  }
  out.forEach(x=>x.ring=new Date(+x.at+x.dir*15*6e4));return out.filter(x=>x.ring>new Date()).sort((a,b)=>a.ring-b.ring)}
 function wAlarm(){const n=scanEvents(new Date(T.y,T.m,T.d),14)[0];
  if(!n)return `<h3>สแกนเวลาครั้งถัดไป</h3><p class="dim" style="margin:0">ยังไม่ได้เปิดการแจ้งเตือน ไปที่ ตั้งค่า → นาฬิกาปลุกสแกนเวลา</p>`;
  const ring=n.ring,k=key(ring.getFullYear(),ring.getMonth(),ring.getDate());
- return `<h3>สแกนเวลาครั้งถัดไป <small>${n.dir<0?'ก่อนเข้า':'หลังออก'} 15 นาที</small></h3><div class="big">${pad2(ring.getHours())}:${pad2(ring.getMinutes())}</div><p class="dim" style="margin:6px 0 0;font-size:14px">${esc(thd(k))} · ${esc(n.t.replace('Shift ⏰ ',''))}</p>`}
+ return `<h3>สแกนเวลาครั้งถัดไป <small>${n.dir<0?'ก่อนเข้า':'หลังออก'} 15 นาที</small></h3><div class="big">${pad2(ring.getHours())}:${pad2(ring.getMinutes())}</div><p class="dim" style="margin:6px 0 0;font-size:14px">${esc(thd(k))} · ${esc(n.t.replace('นำโชค ⏰ ',''))}</p>`}
 const icsT=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
-function buildICS(evs){const now=icsT(new Date());const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shift Calendar//TH','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Shift Calendar สแกนเวลา'];
+function buildICS(evs){const now=icsT(new Date());const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ปฏิทินนำโชค//TH','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:ปฏิทินนำโชค สแกนเวลา'];
  for(const e of evs){L.push('BEGIN:VEVENT','UID:op2-'+e.k+'@op2shift','DTSTAMP:'+now,'DTSTART:'+icsT(e.at),'DURATION:PT10M','SUMMARY:'+e.t,'BEGIN:VALARM','ACTION:AUDIO',(e.dir<0?'TRIGGER:-PT15M':'TRIGGER:PT15M'),'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e.t,(e.dir<0?'TRIGGER:-PT15M':'TRIGGER:PT15M'),'END:VALARM','END:VEVENT')}
  L.push('END:VCALENDAR');return L.join('\r\n')}
 const WF={alarm:wAlarm,today:wToday,week:wWeek,income:wIncome,ot:wOT,notes:wNotes,off:wOff,mini:wMini};
@@ -652,7 +763,7 @@ function renderCal(){
  for(let d=1;d<=n;d++){const k=key(y,m,d),wd=new Date(y,m,d).getDay(),e=DAYS[k]||{};if(HOL[k])hl.push(d+' '+HOL[k]);
   const rows=[1,2,3,4].map(g=>{const s=shift(g,y,m,d);return `<div class="r ${s}${g==S.g?' me':''}"><i>${g}</i><span>${SH[s]}</span></div>`}).join('');
   const tg=(e.ox?`<span class="ot">OT</span>`:'')+(e.st==='lv'?'<span class="lv">ลา</span>':'')+(e.st==='tr'?'<span>อบรม</span>':'')+(e.note?'<span>✎</span>':'');
-  h+=`<button class="d${wd%6===0?' we':''}${HOL[k]?' h':''}${k===TK?' t':''}" data-k="${k}" aria-label="${d} ${TH_M[m]}"><span class="n">${d}</span>${rows}<span class="tg">${tg}</span></button>`}
+  h+=`<button class="d${wd%6===0?' we':''}${HOL[k]?' h':''}${k===TK?' t':''}" data-k="${k}" aria-label="${d} ${TH_M[m]}"><span class="top"><span class="n">${d}</span>${(L=>L&&L.lvl?`<span class="lk${L.lvl===2?' l2':''}">${L.lvl===2?'大吉':'吉'}</span>`:'')(luckOf(y,m,d))}</span>${rows}<span class="tg">${tg}</span></button>`}
  $('grid').innerHTML=h;$('hols').textContent=hl.length?'วันหยุด: '+hl.join(' · '):'';
  $('msum').innerHTML=[1,2,3,4].map(g=>{const c=month(y,m,g).c;return `<div class="${g==S.g?'me':''}"><b>กะ ${g}</b><br><span style="color:var(--M)">ช ${c.M}</span> · <span style="color:var(--A)">บ ${c.A}</span> · <span style="color:var(--N)">ด ${c.N}</span> · <span class="dim">หยุด ${c.O}</span></div>`}).join('');
 }
@@ -707,7 +818,7 @@ $('nlist').addEventListener('click',e=>{const t=e.target;
  if(t.dataset.done){NOTES[t.dataset.done].done=t.checked;save();renderAll()}
  if(t.dataset.del){delete NOTES[t.dataset.del];save();renderAll()}
  if(t.dataset.ics){const n=NOTES[t.dataset.ics],d=n.date.replace(/-/g,''),tm=(n.time||'08:00').replace(':','')+'00',tx=n.text.replace(/[,;\\\n]/g,' ');
-  dl('op2-'+n.date+'.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shift Calendar//TH','BEGIN:VEVENT','UID:'+t.dataset.ics+'@op2shift','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Asia/Bangkok:'+d+'T'+tm,'DURATION:PT30M','SUMMARY:'+tx,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx,'TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar')}});
+  dl('op2-'+n.date+'.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ปฏิทินนำโชค//TH','BEGIN:VEVENT','UID:'+t.dataset.ics+'@op2shift','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Asia/Bangkok:'+d+'T'+tm,'DURATION:PT30M','SUMMARY:'+tx,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+tx,'TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar')}});
 
 /* ---------- settings ---------- */
 const F=['sn','sg','ss','sgr','sw','rM','rA','rN','so','soh'];
@@ -729,14 +840,14 @@ $('mkal').onclick=()=>{const days=+$('arng').value,evs=scanEvents(new Date(T.y,T
 const stamp=()=>key(T.y,T.m,T.d);
 function widgetCode(){const from=new Date(T.y,T.m,1),to=new Date(T.y,T.m,T.d+75),days={};
  for(const [k,e] of Object.entries(DAYS)){const [y,m,d]=pk(k),dt=new Date(y,m-1,d);if(dt>=from&&dt<=to){const o={};for(const f of['ox','oh','os','st'])if(e[f]!=null)o[f]=e[f];if(Object.keys(o).length)days[k]=o}}
- const R=rates(),cfg={g:S.g,name:S.name||'',made:`${T.d} ${TH_MS[T.m]} ${T.y+543}`,url:location.protocol==='https:'?location.href.split('#')[0]:'',days,hol:HOL,al:S.al||{},money:$('wmoney').checked?{r:{M:+R.M.toFixed(2),A:+R.A.toFixed(2),N:+R.N.toFixed(2)}}:null};
+ const R=rates(),cfg={g:S.g,name:S.name||'',made:`${T.d} ${TH_MS[T.m]} ${T.y+543}`,url:location.protocol==='https:'?location.href.split('#')[0]:'',days,hol:HOL,al:S.al||{},theme:$('wtheme').value,notes:$('wnotes').checked?openNotes().slice(0,12).map(([,n])=>({t:String(n.text||'').slice(0,70),d:n.date||'',tm:n.time||''})):[],money:$('wmoney').checked?{r:{M:+R.M.toFixed(2),A:+R.A.toFixed(2),N:+R.N.toFixed(2)}}:null};
  return $('wtpl').textContent.replace(/\/\*CFG\*\/[\s\S]*?\/\*END\*\//,()=>JSON.stringify(cfg))}
 $('wgen').onclick=()=>{const c=widgetCode();$('wcode').value=c;$('wcode').style.display='block';$('wcopy').disabled=$('wdl').disabled=false;$('wmsg').textContent=`สร้างแล้ว (${Math.round(c.length/1024)} KB) · กะ ${S.g} · ข้อมูล OT/ลา/อบรม ถึง 75 วันข้างหน้า`};
 $('wcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('wcode').value);$('wmsg').textContent='คัดลอกแล้ว ไปวางใน Scriptable ได้เลย'}catch(e){$('wcode').select();$('wmsg').textContent='คัดลอกอัตโนมัติไม่ได้ กดค้างในกล่องโค้ด → เลือกทั้งหมด → คัดลอก'}};
-$('wdl').onclick=()=>{dl('Shift Calendar.js',$('wcode').value,'text/javascript');$('wmsg').textContent='ดาวน์โหลดแล้ว เปิดไฟล์ → แชร์ → Scriptable ได้เช่นกัน'};
+$('wdl').onclick=()=>{dl('ปฏิทินนำโชค.js',$('wcode').value,'text/javascript');$('wmsg').textContent='ดาวน์โหลดแล้ว เปิดไฟล์ → แชร์ → Scriptable ได้เช่นกัน'};
 $('bk').onclick=()=>{dl(`op2-backup-${stamp()}.json`,JSON.stringify({app:'op2shift',v:VER,set:S,days:DAYS,notes:NOTES}),'application/json');$('bmsg').textContent='บันทึกไฟล์แล้ว เก็บไว้ใน Files / Google Drive หรือส่งเข้า LINE ตัวเอง'};
 async function readFile(inp){const f=inp.files[0];inp.value='';if(!f)return null;try{return JSON.parse(await f.text())}catch(e){$('bmsg').textContent='อ่านไฟล์ไม่ได้';return null}}
-$('rs').onchange=async e=>{const j=await readFile(e.target);if(!j)return;if(j.app!=='op2shift'||!j.set){$('bmsg').textContent='ไม่ใช่ไฟล์สำรองของ Shift Calendar';return}
+$('rs').onchange=async e=>{const j=await readFile(e.target);if(!j)return;if(j.app!=='op2shift'||!j.set){$('bmsg').textContent='ไม่ใช่ไฟล์สำรองของ ปฏิทินนำโชค';return}
  S={...DEF,...j.set};DAYS=j.days||{};NOTES=j.notes||{};save();renderAll();renderSet();$('bmsg').textContent='นำเข้าข้อมูลสำรองแล้ว'};
 $('tf').onchange=async e=>{const j=await readFile(e.target);if(!j)return;if(j.app!=='op2shift-team'){$('bmsg').textContent='ไม่ใช่ไฟล์ตั้งค่าทีม';return}
  if(j.tiers&&j.w){S.team={name:String(j.name||'').slice(0,80),tiers:j.tiers,w:j.w,otDiv:+j.otDiv||0,otH:+j.otH||0,trainOT:j.trainOT||{},noBase:j.noBase||[]};S.useTeam=true}
@@ -752,19 +863,95 @@ $('cok').onchange=()=>{$('cgo').disabled=!$('cok').checked};
 $('cgo').onclick=()=>{LS.set('consent',{v:VER,at:new Date().toISOString()});$('consent').classList.remove('on');if(!S.sal)go('set')};
 $('readc').onclick=showConsent;
 
+/* ---------- luck ---------- */
+const LUCK={"start": "2026-12-01", "s": "000000003002000010000062000010000001005001001001002061001001002000030010020200000610020200000010030000000010000600000010000002031001101002001601101002001001310020000100016020000100010020300000000010006000000010000003001001202001061001202001001031202000000110620000000110020030000111000020600001000020000301000022001007001002001001004002001000010180000000010120003000010122000070000002000010003002", "f": {"2027-02-06": "ตรุษจีน", "2027-02-20": "หยวนเซียว", "2027-06-09": "ไหว้ขนมจ้าง", "2027-08-16": "สารทจีน", "2027-09-15": "ไหว้พระจันทร์", "2027-10-08": "กินเจวันสุดท้าย", "2027-02-05": "วันไหว้ตรุษจีน", "2027-02-04": "วันจ่าย"}};
+function luckOf(y,m,d){const i=Math.round((new Date(y,m,d)-new Date(2026,11,1))/864e5);if(i<0||i>=LUCK.s.length)return null;const c=+LUCK.s[i];return {lvl:c%3,fl:Math.floor(c/3),f:LUCK.f[key(y,m,d)]||''}}
+const DAYN=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','พุธกลางคืน'];
+const DCOL=[['แดง','#D32F2F'],['เหลือง ครีม','#F4D35E'],['ชมพู','#F06292'],['เขียว','#2E9E5B'],['ส้ม แสด','#F57C00'],['ฟ้า น้ำเงิน','#1E88E5'],['ม่วง','#7B3FA0'],['เทา ดำ','#555555']];
+const TAK=[0,1,2,3,6,4,7,5]; // ทักษา order: อาทิตย์ จันทร์ อังคาร พุธ เสาร์ พฤหัส ราหู ศุกร์
+const TAKN=['บริวาร','อายุ','เดช','ศรี','มูละ','อุตสาหะ','มนตรี','กาลกิณี'];
+function taksa(b){const i=TAK.indexOf(b);const o={};TAKN.forEach((n,j)=>o[n]=TAK[(i+j)%8]);return o}
+function sw(lbl,day,sub,bad){const [n,c]=DCOL[day];return `<div class="sw2${bad?' bad':''}"><i style="background:${c}"></i><div><b>${lbl}</b><span>${n}${sub?' · '+sub:''}</span></div></div>`}
+function renderLuck(){
+ const wd=new Date(T.y,T.m,T.d).getDay(),t=taksa(wd);
+ $('lcday').textContent='วัน'+DAYN[wd];
+ $('lcol').innerHTML=sw('การงาน',t['เดช'],'อำนาจ บารมี')+sw('การเงิน',t['ศรี'],'โชคลาภ')+sw('เมตตา',t['มนตรี'],'ผู้ใหญ่อุปถัมภ์')+sw('ควรเลี่ยง',t['กาลกิณี'],'กาลกิณี',1);
+ const L=luckOf(T.y,T.m,T.d);let h='';
+ if(!L)h='<p class="dim">มีข้อมูลวันดีจีนถึงสิ้นปี 2570</p>';else{
+  const tag=L.lvl===2?'大吉':L.lvl===1?'吉':'平';const txt=L.lvl===2?'วันมงคลมาก เหมาะเปิดกิจการ ค้าขาย ทำเรื่องสำคัญ':L.lvl===1?'วันดี ทำการงานได้ราบรื่น':'วันธรรมดา ทำงานตามปกติ';
+  const ex=[L.fl===1?'ชิวอิก ไหว้เจ้า (初一)':'',L.fl===2?'จับโหงว ไหว้เจ้า (十五)':'',L.f].filter(Boolean).join(' · ');
+  const n=new Date(T.y,T.m+1,0).getDate(),big=[],good=[],kw=[];for(let d=1;d<=n;d++){const x=luckOf(T.y,T.m,d);if(!x)continue;if(x.lvl===2)big.push(d);else if(x.lvl===1)good.push(d);if(x.fl)kw.push(d)}
+  h=`<div class="lday"><div class="big l${L.lvl}">${tag}</div><div><b style="font-family:Kanit;font-size:17px">วันนี้ ${T.d} ${TH_M[T.m]}</b><br>${txt}${ex?`<br><span style="color:var(--M)">${ex}</span>`:''}</div></div>
+  <p style="margin:12px 0 0;font-size:15px"><b>大吉 เดือนนี้:</b> ${big.join(', ')||'–'}<br><b>吉:</b> ${good.join(', ')||'–'}<br><b>ไหว้เจ้า ชิวอิก/จับโหงว:</b> ${kw.join(', ')||'–'}</p>`}
+ $('lchn').innerHTML=h;
+ renderBD();
+}
+const SS=[
+[3,'ฟ้าเปิดทางสว่าง ลมส่งเรือถึงฝั่ง','งานที่รอผลจะสำเร็จ ได้รับคำชม','มีรายได้พิเศษเข้ามา','คนรักเข้าใจกันดี มีข่าวดี','แข็งแรง สดชื่น'],
+[2,'รดน้ำต้นไม้ทุกวัน ย่อมได้ดอกได้ผล','ขยันต่อเนื่อง ผลงานเริ่มเห็นชัด','เก็บออมได้ดี','ความรักค่อยเป็นค่อยไป มั่นคง','พักผ่อนให้พอ แล้วจะดีขึ้น'],
+[1,'เมฆบังจันทร์ชั่วคราว รอลมพัดผ่าน','งานติดขัดเล็กน้อย อย่าเร่ง','ใช้จ่ายพอดี อย่าลงทุนเสี่ยง','ใจเย็นฟังกันมากขึ้น','ระวังนอนดึกติดกัน'],
+[3,'มังกรได้น้ำ แพะได้ทุ่งหญ้า','มีผู้ใหญ่สนับสนุน โอกาสใหม่มาถึง','การค้าดี ลูกค้ามากขึ้น','คนโสดมีคนเข้ามาทัก','ร่างกายกระปรี้กระเปร่า'],
+[2,'ทางไกลเริ่มจากก้าวแรก','เริ่มงานใหม่ได้ ผลดี','ค่อย ๆ เพิ่มขึ้น','สานสัมพันธ์ได้ดี','ออกกำลังกายเบา ๆ จะดีมาก'],
+[0,'ฝนตกหนักอย่าออกเรือ','ระวังพูดพลาดในที่ประชุม','เลี่ยงการให้ยืมเงิน','อย่าใช้อารมณ์ตัดสิน','ระวังอุบัติเหตุเล็กน้อย ขับรถช้าลง'],
+[2,'ดอกเหมยบานกลางหนาว','อดทนแล้วจะได้รับผลตอบแทน','มีโชคจากงานที่ทำ','ความจริงใจชนะใจ','ดูแลคอและทางเดินหายใจ'],
+[1,'น้ำนิ่งแต่ไหลลึก','ทำงานเงียบ ๆ แต่ได้ผล','รายรับปกติ','ยังไม่ใช่เวลาเร่งความสัมพันธ์','ปกติดี'],
+[3,'ทองอยู่ในทราย ร่อนแล้วได้ทอง','งานที่ลงแรงไว้ให้ผลงอกงาม','โชคลาภจากทางที่ไม่คาดคิด','มีเรื่องน่ายินดีในครอบครัว','สุขภาพดี'],
+[2,'ไผ่ลู่ลมไม่หัก','ยืดหยุ่นแล้วผ่านทุกเรื่อง','ไม่ขาดมือ','ปรับตัวเข้าหากันได้ดี','ยืดเส้นยืดสายบ้าง'],
+[1,'ข้ามสะพานทีละก้าว','งานต้องตรวจสอบละเอียด','ทำบัญชีรายจ่ายให้ชัด','อย่าเชื่อคำพูดคนอื่นง่าย ๆ','ดื่มน้ำมาก ๆ'],
+[0,'เงาใหญ่เกินตัว','ระวังรับงานเกินกำลัง','ระวังของหาย กระเป๋าตังค์','มีเรื่องเข้าใจผิด รีบคุยกัน','ระวังเครียดสะสม'],
+[2,'ตะเกียงจุดในบ้าน ทั้งบ้านสว่าง','เป็นที่พึ่งของเพื่อนร่วมงาน','ครอบครัวช่วยเรื่องเงิน','อบอุ่น มีความสุข','ดี'],
+[3,'ปลาคาร์ปกระโดดข้ามประตูมังกร','ได้เลื่อนขั้น หรือได้งานที่ดีกว่า','เงินทองไหลมา','สมหวังในความรัก','แข็งแรงดีมาก'],
+[1,'ฟ้าครึ้มยังไม่ใช่พายุ','ข่าวลือไม่จริง อย่ากังวล','ใช้จ่ายระมัดระวัง','ให้เวลากันมากขึ้น','ระวังหวัด'],
+[2,'ต้นกล้าเจอฝน','เริ่มต้นได้จังหวะ','มีเงินเข้าเล็ก ๆ น้อย ๆ ต่อเนื่อง','คนใหม่น่าสนใจ','ฟื้นตัวเร็ว'],
+[1,'เดินทางกลางคืนต้องมีไฟ','วางแผนก่อนลงมือ','อย่าซื้อของตามอารมณ์','ฟังมากกว่าพูด','นอนให้เป็นเวลา'],
+[3,'ร้อยดอกไม้บานรับปีใหม่','ทุกอย่างราบรื่น คนรอบตัวช่วยเหลือ','ค้าขายคล่อง ได้กำไร','รักหวาน ครอบครัวสุข','สดใสทั้งกายใจ'],
+[2,'นกบินกลับรัง','กลับไปแก้งานเก่าแล้วสำเร็จ','ได้เงินคืนจากที่เคยค้าง','คืนดีกับคนเก่า','ดี'],
+[0,'ลมแรงอย่ากางใบ','ชะลอการตัดสินใจใหญ่','ไม่ควรลงทุนช่วงนี้','อย่าเพิ่งตัดสินใจเรื่องสำคัญ','ระวังกระเพาะ อาหารรสจัด'],
+[1,'หินหยดน้ำนานวันก็กร่อน','ความพยายามยังต้องต่อเนื่อง','ออมทีละนิด','ความรักต้องใช้เวลา','ปกติ'],
+[2,'ประตูบ้านหันรับตะวัน','มีข่าวดีเรื่องงานเข้ามาเช้า ๆ','มีโชคเล็ก ๆ','มีคนชื่นชม','ตื่นเช้าแล้วสดชื่น'],
+[3,'ภูเขาทองตั้งตระหง่าน','ผลงานโดดเด่น มีชื่อเสียง','มั่นคงทางการเงิน','ได้รับการยอมรับจากครอบครัวคนรัก','แข็งแรง'],
+[1,'เรือเล็กควรอยู่ใกล้ฝั่ง','ทำงานในสิ่งที่ถนัด','อย่าค้ำประกันใคร','รักษาสิ่งที่มีให้ดี','ระวังปวดหลัง'],
+[2,'จันทร์เต็มดวงส่องทาง','คิดอะไรออก งานสร้างสรรค์ดี','รายได้ดีขึ้นกลางเดือน','โรแมนติก','ดี'],
+[0,'หมอกลงหนาอย่ารีบขับ','ระวังเอกสารผิดพลาด ตรวจซ้ำ','ระวังถูกหลอก โอนเงินให้ตรวจสอบก่อน','อย่าหึงหวงเกินเหตุ','ระวังการเดินทาง'],
+[2,'เพื่อนดีเหมือนร่มใหญ่','ทีมงานช่วยกันจนสำเร็จ','มีคนแนะนำช่องทางรายได้','เพื่อนแนะนำคนดีให้','ดี'],
+[3,'แพะทองนำโชคเข้าบ้าน','ปีนี้เป็นปีของคุณ งานรุ่ง','ร่ำรวย เงินทองไหลมา','ครอบครัวอบอุ่น สมหวัง','แข็งแรง อายุยืน']];
+const SSL=['ระวัง','ปานกลาง','ดี','ดีมาก'];
+$('ssgo').onclick=()=>{const tb=$('tube'),st=$('stick');$('ssgo').disabled=true;$('ssr').innerHTML='';tb.classList.remove('shake');void tb.offsetWidth;tb.classList.add('shake');
+ setTimeout(()=>{tb.classList.remove('shake');const r=new Uint32Array(1);crypto.getRandomValues(r);const i=r[0]%SS.length,f=SS[i];
+  $('ssr').innerHTML=`<div class="ssr"><div class="no"><b>ใบที่ ${i+1}</b><span class="lv v${f[0]}">${SSL[f[0]]}</span></div><div class="vs">“${f[1]}”</div><dl><dt>การงาน</dt><dd>${f[2]}</dd><dt>การเงิน</dt><dd>${f[3]}</dd><dt>ความรัก</dt><dd>${f[4]}</dd><dt>สุขภาพ</dt><dd>${f[5]}</dd></dl></div>`;
+  $('ssgo').disabled=false;$('ssgo').textContent='เขย่าอีกครั้ง'},1400)};
+const ZN=['ชวด (หนู)','ฉลู (วัว)','ขาล (เสือ)','เถาะ (กระต่าย)','มะโรง (งูใหญ่)','มะเส็ง (งูเล็ก)','มะเมีย (ม้า)','มะแม (แพะ)','วอก (ลิง)','ระกา (ไก่)','จอ (หมา)','กุน (หมู)'];
+const ZY=[[0,'ชงรอง','มีเรื่องจุกจิกกับคนใกล้ตัว ใจเย็นแล้วจะผ่าน ครึ่งปีหลังดีขึ้น งานใหม่ต้องดูรายละเอียด'],[0,'ชงตรง','ปีที่ต้องระวังที่สุด หลีกเลี่ยงลงทุนใหญ่และค้ำประกัน ทำบุญไหว้ไท่ส่วยเอี๊ยะเสริมดวง ขยันแล้วยังได้ผล'],[1,'','การงานก้าวหน้า มีคนชวนทำสิ่งใหม่ ระวังใจร้อน การเงินพอใช้ เก็บออมได้'],[2,'ปีส่งเสริม','ดวงเด่น มีผู้ใหญ่อุปถัมภ์ ค้าขายดี เหมาะเริ่มต้นเรื่องใหม่ ความรักสดใส'],[1,'','งานมั่นคง ได้รับความไว้วางใจ ระวังสุขภาพช่วงเปลี่ยนฤดู การเงินค่อย ๆ ดีขึ้น'],[1,'','มีโอกาสเดินทางและได้ลาภจากงาน ระวังคำพูด ความรักต้องใส่ใจกันมากขึ้น'],[2,'ปีส่งเสริม','คู่มิตรของปีแพะ งานรุ่ง เงินดี มีคนช่วยเหลือ เหมาะขยายกิจการ'],[0,'ปีชงตัวเอง','ปีของตัวเอง โอกาสเยอะแต่ความเปลี่ยนแปลงก็มาก ทำบุญเสริมดวง ไม่ประมาท แล้วจะได้ผลดีเกินคาด'],[1,'','ไอเดียดี งานสร้างสรรค์เด่น ระวังรายจ่ายฟุ่มเฟือย ความรักมีเรื่องน่ายินดี'],[1,'','ทำงานหนักแต่ได้ผลคุ้ม มีชื่อเสียงขึ้น ระวังพักผ่อนน้อย'],[0,'ชงรอง','อาจมีเรื่องเข้าใจผิด รักษาความสัมพันธ์ด้วยความจริงใจ การเงินพอใช้ อย่าเสี่ยง'],[2,'ปีส่งเสริม','ดวงดีต่อเนื่อง ได้ลาภ ได้คนช่วย การงานราบรื่น ครอบครัวมีความสุข']];
+const DTR=['มั่นใจ เป็นผู้นำ ชอบความชัดเจน ทำอะไรทำจริง','อ่อนโยน ใจดี เข้ากับคนง่าย มีเสน่ห์','กล้าหาญ ขยัน สู้งาน ตรงไปตรงมา','ช่างพูด ฉลาดเรียนรู้ เจรจาเก่ง','ใจกว้าง รักความรู้ เป็นที่ปรึกษาที่ดี','รักสวยรักงาม มีศิลปะ อ่อนหวาน','อดทน หนักแน่น รับผิดชอบสูง','คิดเร็ว กล้าเสี่ยง มีความคิดสร้างสรรค์'];
+const DNUM=[1,2,3,4,5,6,7,8];
+function zOfYear(y){return ((y-4)%12+12)%12}
+function renderBD(){
+ if(!$('bdz').options.length)$('bdz').innerHTML=ZN.map((z,i)=>`<option value="${i}">${z}</option>`).join('');
+ const b=S.bd||{};$('bdd').value=b.d||'';$('bdn').checked=!!b.n;if(b.z!=null)$('bdz').value=b.z;
+ if(!b.d){$('bdo').innerHTML='<p class="dim">ใส่วันเกิด แล้วดูผลได้ทันที (บันทึกไว้ในเครื่องนี้เท่านั้น)</p>';return}
+ const [y,m,d]=b.d.split('-').map(Number),wd0=new Date(y,m-1,d).getDay(),wd=(wd0===3&&b.n)?7:wd0,t=taksa(wd),z=b.z!=null?+b.z:zOfYear(y),zy=ZY[z];$('bdz').value=z;
+ $('bdo').innerHTML=`<h4>เกิดวัน${DAYN[wd]}</h4><p>${DTR[wd]}</p>
+ <div class="sws" style="margin-top:8px">${sw('สีประจำวันเกิด',wd,'')}${sw('เลขมงคล',wd,'เลข '+DNUM[wd])}</div>
+ <h4>สีรถ · สีเสื้อ ถูกโฉลก</h4><div class="sws">${sw('เงินทอง (ศรี)',t['ศรี'],'')}${sw('การงาน (เดช)',t['เดช'],'')}${sw('ผู้อุปถัมภ์ (มนตรี)',t['มนตรี'],'')}${sw('ห้าม (กาลกิณี)',t['กาลกิณี'],'',1)}</div>
+ <h4>ปีนักษัตร · ดวงปีมะแม 2570</h4><p><span class="zt ${zy[0]===0?'bad':zy[0]===2?'good':''}">${ZN[z]}</span>${zy[1]?`<span class="zt ${zy[0]===0?'bad':'good'}">${zy[1]}</span>`:''}</p><p>${zy[2]}</p>
+ <p class="dim" style="font-size:13px">ปีนักษัตรคิดจากปี ค.ศ. เกิด ถ้าเกิดช่วงก่อนตรุษจีน/สงกรานต์ เลือกปีนักษัตรเองได้</p>`}
+function saveBD(){const d=$('bdd').value;const prev=S.bd||{};const yChanged=d&&(!prev.d||prev.d.slice(0,4)!==d.slice(0,4));S.bd={d,n:$('bdn').checked,z:yChanged?null:(prev.z!=null||document.activeElement===$('bdz')?+$('bdz').value:null)};save();renderBD()}
+$('bdd').onchange=saveBD;$('bdn').onchange=saveBD;$('bdz').onchange=()=>{S.bd={...(S.bd||{}),z:+$('bdz').value};save();renderBD()};
+
 /* ---------- nav ---------- */
-const SECS=['home','cal','inc','notes','set'];
+const SECS=['home','cal','inc','notes','luck','set'];
 function go(s){if(!SECS.includes(s))s='home';SECS.forEach(x=>$(x).classList.toggle('on',x===s));
  document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s===s)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'',b.dataset.s==='home'?location.pathname:'#'+b.dataset.s);go(b.dataset.s)}});
 document.body.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
-function renderAll(){renderWho();renderSwapBox();renderBoard();if($('wedit').classList.contains('on'))renderWEdit();renderCal();renderInc();renderNotes();if(!document.activeElement?.closest?.('#set'))renderSet()}
+function renderAll(){renderLuck();renderWho();renderSwapBox();renderBoard();if($('wedit').classList.contains('on'))renderWEdit();renderCal();renderInc();renderNotes();if(!document.activeElement?.closest?.('#set'))renderSet()}
 renderAll();go(location.hash.slice(1));
 if((LS.get('consent')||{}).v!==VER)showConsent();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+$('wtheme').value=S.wtheme||'auto';$('wtheme').onchange=()=>{S.wtheme=$('wtheme').value;save()};
 </script>
 </body>
 </html>
